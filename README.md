@@ -2,6 +2,8 @@
 
 **Remastered by Bonano** — Complete Vietnamese & English remaster of the classic arcade horse-racing game **K-Race 2001**, featuring native **Windows PC (64-bit HD)** and **Nintendo Switch (`.nro`)** editions built on the same accurate C11 arcade hardware core.
 
+<img width="1280" height="720" alt="2026122709534200" src="https://github.com/user-attachments/assets/085f344e-016c-41b4-822c-4a56cb975343" />
+
 > Tiếng Việt: Xem hướng dẫn chi tiết bằng tiếng Việt tại [README_VI.md](README_VI.md)
 
 ---
@@ -16,6 +18,7 @@
 | **Nintendo Switch (NX)** | English | `releases/K-Race_2001_English_NX.nro` | v1.1.2 |
 
 ---
+<img width="1280" height="720" alt="2026122711274300" src="https://github.com/user-attachments/assets/0ddece42-ab30-473a-b522-a5d289eb00f9" />
 
 ## Key Features
 - **Authentic Arcade Hardware Core**: Custom C11 emulator running the real localized `krace.exp` ROM (3× Z80 CPUs, 1000 Hz CPU3 sound timer IRQ, MAME-accurate 32-level logarithmic AY-3-8910 PSG at native 48 kHz stereo, and pixel-perfect tilemap + 18-sprite renderer).
