@@ -47,12 +47,11 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Ru
     };
 
     private static final int[][] UI_BTNS = {
-        { 32, 219, 202,  32 }, // 0: START / ODDS
-        { 32, 284, 202,  32 }, // 1: COIN IN
-        { 32, 349, 202,  32 }, // 2: KEY OUT
-        { 32, 414, 202,  32 }, // 3: NEW ODDS
-        { 32, 479, 202,  32 }, // 4: SAVE
-        { 14, 552, 238, 159 }  // 5: COIN SLOT
+        { 1036, 108, 222, 230 }, // 0: START RACE (Right thumb, huge red button)
+        {   22, 108, 222, 160 }, // 1: COIN IN    (Left thumb, huge green button)
+        {   22, 296, 222, 150 }, // 2: KEY OUT    (Left thumb, big cyan button)
+        { 1036, 366, 222, 160 }, // 3: NEW ODDS   (Right thumb, big gold button)
+        {   22, 474, 222, 100 }  // 4: SAVE       (Left thumb, purple save button)
     };
 
     private native boolean nativeInit(byte[] expData, byte[] nvramData);
@@ -171,7 +170,7 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Ru
                     flashUiBtn = i;
                     flashUiTimer = 8;
                     if (i == 0 || i == 3) startTimer = 5;
-                    else if (i == 1 || i == 5) { if (coinQueue < 20) coinQueue++; }
+                    else if (i == 1) { if (coinQueue < 20) coinQueue++; }
                     else if (i == 2) keyoutTimer = 6;
                     else if (i == 4) saveNvramNow();
                     return;

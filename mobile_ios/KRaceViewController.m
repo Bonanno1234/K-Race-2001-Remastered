@@ -23,13 +23,12 @@ static const BetBox kBetBoxes[BET_COUNT] = {
 };
 
 typedef struct { int x, y, w, h; } UIBox;
-static const UIBox kUIBoxes[6] = {
-    { 32, 219, 202,  32 }, // START / ODDS
-    { 32, 284, 202,  32 }, // COIN IN
-    { 32, 349, 202,  32 }, // KEY OUT
-    { 32, 414, 202,  32 }, // NEW ODDS
-    { 32, 479, 202,  32 }, // SAVE
-    { 14, 552, 238, 159 }  // COIN SLOT
+static const UIBox kUIBoxes[5] = {
+    { 1036, 108, 222, 230 }, // 0: START RACE (Right thumb, huge red button)
+    {   22, 108, 222, 160 }, // 1: COIN IN    (Left thumb, huge green button)
+    {   22, 296, 222, 150 }, // 2: KEY OUT    (Left thumb, big cyan button)
+    { 1036, 366, 222, 160 }, // 3: NEW ODDS   (Right thumb, big gold button)
+    {   22, 474, 222, 100 }  // 4: SAVE       (Left thumb, purple save button)
 };
 
 static bool is_grid_visible(const KRaceHW *hw) {
@@ -64,34 +63,28 @@ static bool is_grid_visible(const KRaceHW *hw) {
 
     AudioQueueRef _audioQueue;
     AudioQueueBufferRef _audioBufs[AUDIO_BUFS];
-    AudioQueueRef _audioQueue;
-    AudioQueueBufferRef _audioBufs[AUDIO_BUFS];
-@public
-    int16_t _ring[RING_CAP];
-    volatile int _ringR;
-    volatile int _ringW;
-}
-    int16_t _ring[RING_CAP];
-    volatile int _ringR;
-    volatile int _ringW;
 }
 @end
 
+static int16_t g_ring[RING_CAP];
+static volatile int g_ringR = 0;
+static volatile int g_ringW = 0;
+
 static void audio_cb(void *userData, AudioQueueRef aq, AudioQueueBufferRef buf) {
-    KRaceViewController *vc = (__bridge KRaceViewController *)userData;
+    (void)userData;
     int16_t *dst = (int16_t *)buf->mAudioData;
     int count = AUDIO_SAMPLES * 2;
-    int r = vc->_ringR;
-    int w = vc->_ringW;
+    int r = g_ringR;
+    int w = g_ringW;
     for (int i = 0; i < count; i++) {
         if (r != w) {
-            dst[i] = vc->_ring[r];
+            dst[i] = g_ring[r];
             r = (r + 1) % RING_CAP;
         } else {
             dst[i] = 0;
         }
     }
-    vc->_ringR = r;
+    g_ringR = r;
     buf->mAudioDataByteSize = AUDIO_BYTES;
     AudioQueueEnqueueBuffer(aq, buf, 0, NULL);
 }
@@ -234,12 +227,12 @@ static void audio_cb(void *userData, AudioQueueRef aq, AudioQueueBufferRef buf) 
         int by = (int)(((pt.y - _vpRect.origin.y) * BEZEL_H) / _vpRect.size.height);
 
         BOOL handled = NO;
-        for (int i = 0; i < 6; i++) {
+        for (int i = 0; i < 5; i++) {
             UIBox r = kUIBoxes[i];
             if (bx >= r.x && bx < r.x + r.w && by >= r.y && by < r.y + r.h) {
                 [self showHighlightBezelRect:CGRectMake(r.x, r.y, r.w, r.h)];
                 if (i == 0 || i == 3) _startTimer = 5;
-                else if (i == 1 || i == 5) { if (_coinQueue < 20) _coinQueue++; }
+                else if (i == 1) { if (_coinQueue < 20) _coinQueue++; }
                 else if (i == 2) _keyoutTimer = 6;
                 else if (i == 4) [self saveNvramNow];
                 handled = YES;
@@ -289,15 +282,15 @@ static void audio_cb(void *userData, AudioQueueRef aq, AudioQueueBufferRef buf) 
     int16_t pcm[AUDIO_SAMPLES * 2];
     krace_run_frame(_hw, &inp, pcm);
 
-    int w = _ringW;
+    int w = g_ringW;
     for (int i = 0; i < AUDIO_SAMPLES * 2; i++) {
         int next = (w + 1) % RING_CAP;
-        if (next != _ringR) {
-            _ring[w] = pcm[i];
+        if (next != g_ringR) {
+            g_ring[w] = pcm[i];
             w = next;
         }
     }
-    _ringW = w;
+    g_ringW = w;
 
     CGColorSpaceRef cs = CGColorSpaceCreateDeviceRGB();
     CGContextRef ctx = CGBitmapContextCreate(
