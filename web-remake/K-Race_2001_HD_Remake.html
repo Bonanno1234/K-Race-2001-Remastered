@@ -1,0 +1,2894 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Đua Ngựa — Make by Bonano</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=JetBrains+Mono:wght@600;700;800&display=swap');
+    :root {
+      --bg-dark: #07131a;
+      --panel-bg: #0c1f2a;
+      --gold: #fbbf24;
+      --emerald: #10b981;
+    }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top, #0f2a38 0%, #061017 65%, #03090d 100%);
+      color: #f1f5f9;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    .font-mono-num {
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+    .bet-cell {
+      transition: transform 0.1s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+      user-select: none;
+    }
+    .bet-cell:active {
+      transform: scale(0.96);
+    }
+    .bet-cell.has-bet {
+      border-color: #fbbf24;
+      box-shadow: 0 0 12px rgba(251, 191, 36, 0.35), inset 0 0 10px rgba(251, 191, 36, 0.15);
+      background: linear-gradient(145deg, #2b2208 0%, #19150a 100%);
+    }
+    .bet-cell.win-cell {
+      border-color: #34d399;
+      box-shadow: 0 0 18px rgba(52, 211, 153, 0.75);
+      animation: pulseWin 0.7s infinite alternate;
+    }
+    @keyframes pulseWin {
+      from { background-color: rgba(16, 185, 129, 0.25); }
+      to { background-color: rgba(251, 191, 36, 0.35); }
+    }
+    .arcade-glow {
+      box-shadow: 0 0 24px rgba(16, 185, 129, 0.18), inset 0 1px 0 rgba(255,255,255,0.08);
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #07131a; }
+    ::-webkit-scrollbar-thumb { background: #1e3a4c; border-radius: 3px; }
+  </style>
+</head>
+<body class="antialiased selection:bg-amber-400 selection:text-slate-950">
+  <!-- Top Header Bar -->
+  <header class="sticky top-0 z-30 border-b border-emerald-500/20 bg-slate-950/90 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 via-yellow-500 to-orange-600 flex items-center justify-center shadow-lg shadow-amber-500/25 text-slate-950 font-black text-lg">
+          🐎
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 id="hdrTitle" class="text-base sm:text-lg font-black tracking-tight text-amber-300 leading-none">ĐUA NGỰA</h1>
+            <span id="hdrBadge" class="px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">HD 3D</span>
+          </div>
+          <p id="hdrSub" class="text-[11px] text-slate-400 leading-tight mt-0.5">Make by Bonano</p>
+        </div>
+      </div>
+
+      <!-- Toolbar Controls -->
+      <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+        <button id="btnLang" class="px-2.5 py-1.5 rounded-lg bg-indigo-600/30 hover:bg-indigo-600/50 border border-indigo-400/40 text-xs font-black text-indigo-200" title="Switch Language / Chuyển ngôn ngữ">
+          🌐 VI
+        </button>
+        <button id="btnSpeed" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-cyan-300 flex items-center gap-1" title="Tốc độ đường đua">
+          <span>⚡</span><span id="speedLabel">1×</span>
+        </button>
+        <button id="btnSound" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-emerald-300" title="Bật/Tắt âm thanh">
+          🔊 Âm thanh
+        </button>
+        <button id="btnPlayers" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-amber-300" title="Chế độ nhiều người chơi">
+          👥 1 Người
+        </button>
+        <button id="btnDipsw" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-200" title="Cài đặt & Hướng dẫn">
+          ⚙️ Cài đặt
+        </button>
+        <button id="btnHelp" class="px-2.5 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-xs font-bold text-amber-300" title="Hướng dẫn & Phím tắt (F1)">
+          ❓ Hướng dẫn (F1)
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-3 sm:px-5 py-3 space-y-3">
+    <!-- Multi-player Selector Strip (visible when > 1 player) -->
+    <div id="playerBar" class="hidden flex-wrap items-center gap-2 p-2 rounded-xl bg-slate-900/80 border border-amber-500/30"></div>
+
+    <!-- Live Race Track Canvas + Status Overlay -->
+    <section class="relative rounded-2xl overflow-hidden border border-emerald-500/30 bg-slate-950 arcade-glow">
+      <!-- Top Race HUD Strip -->
+      <div class="flex flex-wrap items-center justify-between gap-2 px-3 sm:px-4 py-2 bg-gradient-to-r from-slate-950 via-emerald-950/70 to-slate-950 border-b border-emerald-500/20 text-xs">
+        <div class="flex items-center gap-3">
+          <span class="font-bold text-slate-400"><span id="lblRace">VÁN</span> #<span id="raceNum" class="text-white font-mono-num">1</span></span>
+          <span id="phaseBadge" class="px-2 py-0.5 rounded-full font-bold bg-amber-500/20 text-amber-300 border border-amber-400/30">ĐẶT CƯỢC</span>
+          <span id="jackpotBadge" class="hidden px-2 py-0.5 rounded-full font-black bg-rose-500/25 text-rose-300 border border-rose-400/50 animate-pulse">🔥 KÈO THƯỞNG ×2</span>
+        </div>
+        <div class="flex items-center gap-3 sm:gap-5 font-mono-num">
+          <div><span id="lblCredits" class="text-slate-400">XU:</span> <span id="hudCredits" class="text-amber-300 font-black text-sm">100</span></div>
+          <div><span id="lblTotalBet" class="text-slate-400">CƯỢC:</span> <span id="hudTotalBet" class="text-cyan-300 font-black text-sm">0</span></div>
+          <div><span id="lblLastWin" class="text-slate-400">ĂN:</span> <span id="hudLastWin" class="text-emerald-400 font-black text-sm">0</span></div>
+        </div>
+      </div>
+
+      <!-- Responsive 16:9 / Cinematic Broadcast Track Canvas Container -->
+      <div id="canvasWrap" class="relative w-full h-64 sm:h-80 md:h-[380px] bg-sky-950 select-none">
+        <canvas id="raceCanvas"></canvas>
+
+        <!-- On-Track Camera & Surface Quick Controls (Bottom-Left) -->
+        <div class="absolute bottom-2.5 left-2.5 z-10 flex items-center gap-1.5">
+          <button id="btnCamMode" class="px-2.5 py-1 rounded-lg bg-slate-950/80 hover:bg-slate-900 border border-amber-400/40 text-[11px] font-bold text-amber-300 backdrop-blur-sm shadow-lg transition">
+            🎥 Góc quay TV
+          </button>
+          <button id="btnSurface" class="px-2.5 py-1 rounded-lg bg-slate-950/80 hover:bg-slate-900 border border-emerald-400/40 text-[11px] font-bold text-emerald-300 backdrop-blur-sm shadow-lg transition">
+            🌿 Sân Cỏ
+          </button>
+        </div>
+
+        <!-- Race Commentary / Winner Banner Overlay -->
+        <div id="bannerOverlay" class="pointer-events-none absolute inset-0 flex items-center justify-center p-4 transition-opacity duration-300 opacity-0">
+          <div id="bannerCard" class="px-6 py-4 rounded-2xl bg-slate-950/90 border-2 border-amber-400 shadow-2xl text-center backdrop-blur-md max-w-md">
+            <div id="bannerTitle" class="text-xl sm:text-2xl font-black text-amber-300 tracking-tight"></div>
+            <div id="bannerSub" class="text-xs sm:text-sm text-slate-200 mt-1 font-medium"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mini Live Race Order Strip -->
+      <div class="px-3 py-1.5 bg-slate-950/95 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+        <div id="liveOrder" class="flex items-center gap-1.5 flex-wrap">
+          <span class="text-slate-400 font-semibold">Thứ tự:</span>
+        </div>
+        <div id="statusMsg" class="text-amber-300 font-semibold">Chọn cặp ngựa muốn cược rồi nhấn BẮT ĐẦU (Enter)!</div>
+      </div>
+    </section>
+
+    <!-- Main Lower Grid: Left Betting Matrix + Controls, Right Horse Form & History -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-3">
+      <!-- Left 8 cols: Authentic 15-Quinella Betting Table & Action Bar -->
+      <section class="lg:col-span-8 rounded-2xl bg-slate-900/85 border border-slate-700/70 p-3 sm:p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 id="lblBetTitle" class="text-sm sm:text-base font-black text-amber-300 tracking-wide">BẢNG TỶ LỆ & ĐẶT CƯỢC (15 CẶP NHẤT–NHÌ)</h2>
+            <p id="lblBetHint" class="text-[11px] text-slate-400">Nhấn ô hoặc phím tắt (Q–T, A–F, I–P, K–L, .) để thêm xu • Nhấp chuột phải để giảm</p>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span id="lblStep" class="text-[11px] text-slate-400 font-semibold">Mức nhấn:</span>
+            <button data-step="1" class="step-btn px-2 py-1 rounded text-xs font-bold bg-amber-400 text-slate-950">+1</button>
+            <button data-step="5" class="step-btn px-2 py-1 rounded text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700">+5</button>
+            <button data-step="10" class="step-btn px-2 py-1 rounded text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700">+10</button>
+          </div>
+        </div>
+
+        <!-- 15 Quinella Pairs Grid (5 columns x 3 rows on desktop, 3x5 on mobile) -->
+        <div id="betGrid" class="grid grid-cols-3 sm:grid-cols-5 gap-2"></div>
+
+        <!-- Arcade Action Buttons -->
+        <div class="pt-2 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+            <button id="btnCoinIn" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white font-bold text-xs sm:text-sm shadow-lg shadow-emerald-900/40 transition">
+              🪙 <span id="lblCoinIn">Nạp xu</span> (+<span id="coinStepLabel">50</span>)
+            </button>
+            <button id="btnNewOdds" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-100 font-bold text-xs sm:text-sm transition">
+              <span id="lblNewOdds">🔄 Đổi tỷ lệ</span>
+            </button>
+            <button id="btnRebet" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-cyan-300 font-bold text-xs sm:text-sm transition">
+              <span id="lblRebet">🔁 Cược lại</span>
+            </button>
+            <button id="btnClearBet" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-rose-950/70 border border-slate-600 hover:border-rose-500/50 text-rose-300 font-bold text-xs sm:text-sm transition">
+              <span id="lblClearBet">✖ Xóa cược</span>
+            </button>
+          </div>
+          <button id="btnStart" class="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-gradient-to-r from-amber-400 via-yellow-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 active:scale-95 text-slate-950 font-black text-sm sm:text-base shadow-xl shadow-amber-500/25 tracking-wide transition">
+            ▶ BẮT ĐẦU ĐUA (ENTER)
+          </button>
+        </div>
+
+        <div class="text-center text-[11px] text-slate-500 pt-1">
+          <span id="lblFooterCredit">Đua Ngựa • Make by Bonano — Chỉ phục vụ giải trí</span>
+        </div>
+      </section>
+
+      <!-- Right 4 cols: Horse Stats (Đầu đua / Tăng tốc / Nước rút) & 20-Race History -->
+      <aside class="lg:col-span-4 space-y-3">
+        <!-- 6 Horses Form Card -->
+        <div class="rounded-2xl bg-slate-900/85 border border-slate-700/70 p-3">
+          <div class="flex items-center justify-between mb-2">
+            <h3 id="lblFormTitle" class="text-xs sm:text-sm font-black text-emerald-300 uppercase tracking-wide">Phong Độ 6 Chiến Mã</h3>
+            <span id="lblFormSub" class="text-[10px] text-slate-400">Đầu đua • Tăng tốc • Nước rút</span>
+          </div>
+          <div id="horseStatsList" class="space-y-1.5"></div>
+        </div>
+
+        <!-- Tabs: Lịch sử 20 ván / Thống kê & Xếp hạng -->
+        <div class="rounded-2xl bg-slate-900/85 border border-slate-700/70 p-3">
+          <div class="flex items-center gap-1.5 mb-2 border-b border-slate-800 pb-2">
+            <button id="tabHistory" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-400/20 text-amber-300 border border-amber-400/30">📜 <span id="lblHistTab">Lịch sử</span> (<span id="histCount">0</span>)</button>
+            <button id="tabStats" class="px-2.5 py-1 rounded-lg text-xs font-bold text-slate-400 hover:text-white"><span id="lblStatsTab">🏆 Thống kê</span></button>
+          </div>
+          <div id="panelHistory" class="space-y-1 max-h-48 overflow-y-auto pr-1 text-xs">
+            <div class="text-slate-500 text-center py-4">Chưa có ván đua nào.</div>
+          </div>
+          <div id="panelStats" class="hidden space-y-2 text-xs"></div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <!-- Unified Settings (DIPSW) & Detailed How-To-Play Modal -->
+  <div id="modalDipsw" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+    <div class="w-full max-w-2xl max-h-[88vh] flex flex-col rounded-2xl bg-slate-900 border border-emerald-500/40 shadow-2xl overflow-hidden">
+      <div class="px-4 py-3 bg-slate-950 border-b border-slate-800 flex items-center justify-between gap-2 shrink-0">
+        <div class="flex items-center gap-2">
+          <button id="tabSetDipsw" class="px-3 py-1.5 rounded-lg text-xs font-black bg-emerald-500/20 text-emerald-300 border border-emerald-400/40">⚙️ Cài đặt (DIPSW)</button>
+          <button id="tabSetGuide" class="px-3 py-1.5 rounded-lg text-xs font-black text-slate-400 hover:text-white border border-transparent">📖 Hướng dẫn chi tiết</button>
+        </div>
+        <button id="closeDipsw" class="text-slate-400 hover:text-white font-bold px-2">✕</button>
+      </div>
+
+      <!-- Tab 1: DIPSW & Language Settings -->
+      <div id="paneSetDipsw" class="p-4 space-y-3 text-xs overflow-y-auto">
+        <div class="flex items-center justify-between gap-2">
+          <label for="cfgLang" id="lblCfgLang" class="font-semibold text-slate-200">🌐 Ngôn ngữ / Language</label>
+          <select id="cfgLang" class="bg-slate-800 border border-indigo-500/50 rounded-lg px-2.5 py-1.5 text-indigo-200 font-bold">
+            <option value="vi">Tiếng Việt</option>
+            <option value="en">English</option>
+          </select>
+        </div>
+        <div class="flex items-center justify-between gap-2">
+          <label for="cfgBetLimit" id="lblCfgBetLimit" class="font-semibold text-slate-200">GẠT 1 — Giới hạn cược tối đa / cửa</label>
+          <select id="cfgBetLimit" class="bg-slate-800 border border-slate-600 rounded-lg px-2.5 py-1.5 text-amber-300 font-bold">
+            <option value="10">10</option>
+            <option value="20">20</option>
+            <option value="50" selected>50</option>
+            <option value="99">99</option>
+          </select>
+        </div>
+        <div class="flex items-center justify-between gap-2">
+          <label for="cfgCoinStep" id="lblCfgCoinStep" class="font-semibold text-slate-200">GẠT 2 — Số xu mỗi lần nạp</label>
+          <select id="cfgCoinStep" class="bg-slate-800 border border-slate-600 rounded-lg px-2.5 py-1.5 text-emerald-300 font-bold">
+            <option value="10">10</option>
+            <option value="50" selected>50</option>
+            <option value="100">100</option>
+            <option value="500">500</option>
+          </select>
+        </div>
+        <div class="flex items-center justify-between gap-2">
+          <label for="cfgDifficulty" id="lblCfgDiff" class="font-semibold text-slate-200">GẠT 3 — Tỷ lệ trả thưởng (Payout)</label>
+          <select id="cfgDifficulty" class="bg-slate-800 border border-slate-600 rounded-lg px-2.5 py-1.5 text-cyan-300 font-bold">
+            <option value="generous" id="optDiffGen">Dễ ăn (Thân thiện)</option>
+            <option value="arcade" id="optDiffArc" selected>Cân bằng (Chuẩn)</option>
+            <option value="hard" id="optDiffHard">Khó (Ăn kèo lớn)</option>
+          </select>
+        </div>
+        <div class="flex items-center justify-between gap-2">
+          <label for="cfgNumPlayers" id="lblCfgPlayers" class="font-semibold text-slate-200">GẠT 4 — Chế độ người chơi</label>
+          <select id="cfgNumPlayers" class="bg-slate-800 border border-slate-600 rounded-lg px-2.5 py-1.5 text-white font-bold">
+            <option value="1" selected>1</option>
+            <option value="2">2</option>
+            <option value="3">3</option>
+            <option value="4">4</option>
+          </select>
+        </div>
+        <div class="pt-3 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2">
+          <button id="btnOpenGuideFromSet" class="px-3 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-300 font-bold">📖 Xem hướng dẫn chi tiết →</button>
+          <div class="flex items-center gap-2">
+            <button id="btnResetSave" class="px-3 py-1.5 rounded-lg bg-rose-950/70 hover:bg-rose-900 border border-rose-500/40 text-rose-300 font-bold">🗑 Xóa dữ liệu</button>
+            <button id="btnSaveDipsw" class="px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold">Lưu & Đóng</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 2: Detailed Bilingual How-To-Play Guide -->
+      <div id="paneSetGuide" class="hidden p-4 space-y-3.5 text-xs text-slate-200 leading-relaxed overflow-y-auto"></div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="pointer-events-none fixed bottom-4 right-4 z-50 px-4 py-2.5 rounded-xl bg-slate-900 border border-amber-400/50 text-amber-300 text-xs font-bold shadow-xl opacity-0 transition-opacity duration-200"></div>
+
+  <script>
+  (() => {
+    // =========================================================
+    // 1. CONSTANTS & AUTHENTIC K-RACE 2001 DATA MODEL
+    // =========================================================
+    const I18N = {
+      vi: {
+        hdrTitle: 'ĐUA NGỰA',
+        hdrBadge: 'HD 3D',
+        hdrSub: 'Make by Bonano',
+        langBtn: '🌐 VI',
+        soundOn: '🔊 Âm thanh',
+        soundOff: '🔇 Tắt tiếng',
+        playersBtn: n => `👥 ${n} Người`,
+        settingsBtn: '⚙️ Cài đặt',
+        helpBtn: '❓ Hướng dẫn (F1)',
+        race: 'VÁN',
+        credits: 'XU:',
+        totalBet: 'CƯỢC:',
+        lastWin: 'ĂN:',
+        unit: 'xu',
+        jackpot: '🔥 KÈO THƯỞNG ×2',
+        phaseBet: 'ĐẶT CƯỢC',
+        phaseRace: 'ĐANG ĐUA...',
+        phaseResult: 'KẾT QUẢ',
+        startBtn: '▶ BẮT ĐẦU ĐUA (ENTER)',
+        racingBtn: '🐎 ĐANG THI ĐẤU...',
+        nextBtn: '⏭ VÁN TIẾP THEO (ENTER)',
+        statusBetEmpty: 'Nhấn chọn cặp ngựa hoặc phím Q–T, A–F, I–P, K–L, . để đặt cược!',
+        statusBetReady: amt => `Đã cược ${amt} xu — Nhấn BẮT ĐẦU (Enter) để xuất phát!`,
+        statusRacing: 'Các chiến mã đang tăng tốc quanh trường đua bầu dục 2.400m!',
+        statusResult: (pair, mult) => `Cặp về Nhất–Nhì: ${pair} (×${mult})`,
+        betTitle: 'BẢNG TỶ LỆ & ĐẶT CƯỢC (15 CẶP NHẤT–NHÌ)',
+        betHint: 'Nhấn ô hoặc phím tắt (Q–T, A–F, I–P, K–L, .) để thêm xu • Nhấp chuột phải để giảm',
+        step: 'Mức nhấn:',
+        coinIn: 'Nạp xu',
+        newOdds: '🔄 Đổi tỷ lệ',
+        rebet: '🔁 Cược lại',
+        clearBet: '✖ Xóa cược',
+        footerCredit: 'Đua Ngựa • Make by Bonano — Chỉ phục vụ giải trí',
+        formTitle: 'Phong Độ 6 Chiến Mã',
+        formSub: 'Đầu đua • Tăng tốc • Nước rút',
+        histTab: 'Lịch sử',
+        statsTab: '🏆 Thống kê',
+        histEmpty: 'Chưa có ván đua nào. Hãy đặt cược và bấm Bắt đầu!',
+        camModes: ['🎥 Góc quay TV', '🎥 Bám đuôi 3D', '🎥 Trực thăng'],
+        surfTurf: '🌿 Sân Cỏ (Turf)',
+        surfDirt: '🏜️ Sân Đất (Dirt)',
+        orderLbl: 'Thứ tự:',
+        playerName: i => `Người chơi ${i}`,
+        betTag: amt => `(cược ${amt})`,
+        winsLbl: 'Thắng:',
+        racesUnit: 'ván',
+        totalWonLbl: 'Tổng ăn:',
+        bestWinLbl: 'Kèo to nhất:',
+        toastNoCoins: 'Hết xu! Nhấn "Nạp xu" (phím N) để thêm xu.',
+        toastMaxBet: lim => `Đã đạt mức cược tối đa (${lim} xu/cửa)!`,
+        toastNoRebet: 'Chưa có lịch sử cược ở ván trước.',
+        toastRebetOk: amt => `Đã đặt lại ${amt} xu như ván trước!`,
+        toastRebetLow: 'Không đủ xu để đặt lại cược cũ.',
+        toastCoinIn: (amt, name) => `+${amt} xu cho ${name}!`,
+        toastClearFirst: 'Hãy xóa cược trước khi đổi tỷ lệ ván mới!',
+        toastNewOdds: 'Đã làm mới phong độ ngựa & bảng tỷ lệ!',
+        toastPlayers: n => `Chế độ ${n} người chơi!`,
+        toastSaved: 'Đã lưu cài đặt DIPSW!',
+        toastReset: 'Đã đặt lại toàn bộ dữ liệu!',
+        toastLang: 'Đã chuyển sang Tiếng Việt!',
+        bannerWinTitle: (f, s, k, m) => `🏆 VỀ ĐÍCH: #${f} & #${s} (CẶP ${k} ×${m})`,
+        bannerWinSub: lines => `CHÚC MỪNG THẮNG LỚN! ${lines}`,
+        bannerLoseTitle: (f, s) => `🏁 KẾT QUẢ: #${f} NHẤT — #${s} NHÌ`,
+        bannerLoseSub: (k, m) => `Cặp thắng: ${k} (×${m}) • Nhấn ENTER để sang ván mới`,
+        trackBrandSub: 'TRƯỜNG ĐUA QUỐC TẾ • 2400M',
+        remDist: rem => `CÒN LẠI: ${rem}m / 2400m`,
+        sections: ['ĐOẠN XUẤT PHÁT', 'CUA PHẢI #1', 'ĐƯỜNG THẲNG SAU', 'CUA CUỐI #2', '🔥 NƯỚC RÚT VỀ ĐÍCH'],
+        tabSetDipsw: '⚙️ Cài đặt (DIPSW)',
+        tabSetGuide: '📖 Hướng dẫn chi tiết',
+        cfgLang: '🌐 Ngôn ngữ / Language',
+        cfgBetLimit: 'GẠT 1 — Giới hạn cược tối đa / cửa',
+        cfgCoinStep: 'GẠT 2 — Số xu mỗi lần nạp',
+        cfgDiff: 'GẠT 3 — Tỷ lệ trả thưởng (Payout)',
+        optGen: 'Dễ ăn (Thân thiện)',
+        optArc: 'Cân bằng (Chuẩn)',
+        optHard: 'Khó (Ăn kèo lớn)',
+        cfgPlayers: 'GẠT 4 — Số người chơi chung máy',
+        btnOpenGuide: '📖 Xem hướng dẫn chi tiết →',
+        btnResetSave: '🗑 Xóa dữ liệu',
+        btnSaveDipsw: 'Lưu & Đóng',
+        horseNames: ['Xích Thố #1', 'Bạch Long #2', 'Thanh Phong #3', 'Hoàng Kim #4', 'Lục Bảo #5', 'Tử Điện #6'],
+        guideHtml: `
+          <div class="rounded-xl bg-slate-950/80 border border-emerald-500/30 p-3 space-y-1.5">
+            <div class="font-black text-emerald-300 text-xs uppercase tracking-wide">1. Luật chơi Quinella (Đua ngựa 6 con — 15 cặp Nhất–Nhì)</div>
+            <p>Mỗi ván có <strong>6 chiến mã (#1 đến #6)</strong> tranh tài trên trường đua bầu dục (oval) chuẩn quốc tế dài <strong>2.400m</strong>. Bạn đặt cược vào 1 hoặc nhiều cặp trong <strong>15 cặp ngựa</strong> (từ <code>1-2</code> đến <code>5-6</code>).</p>
+            <p>• <strong>Điều kiện thắng:</strong> Chỉ cần 2 con ngựa thuộc cặp bạn chọn về <strong>Nhất và Nhì</strong> (không phân biệt con nào Nhất, con nào Nhì).<br>
+            • <strong>Công thức ăn xu:</strong> <code>Tiền thắng = Số xu đặt × Tỷ lệ (Odds)</code>. Ví dụ: đặt <strong>10 xu</strong> vào cặp <code>2-5</code> tỷ lệ <code>×18</code>, nếu #5 về Nhất và #2 về Nhì bạn nhận ngay <strong>180 xu</strong>!<br>
+            • <strong>Kèo Thưởng (🔥 KÈO THƯỞNG ×2):</strong> Xuất hiện ngẫu nhiên ở một số ván, nhân cao tỷ lệ ăn trên toàn bảng.</p>
+          </div>
+          <div class="rounded-xl bg-slate-950/80 border border-slate-800 p-3 space-y-1.5">
+            <div class="font-black text-amber-300 text-xs uppercase tracking-wide">2. Quy trình chơi nhanh trong 4 bước</div>
+            <ol class="list-decimal list-inside space-y-1 text-slate-300">
+              <li><strong class="text-white">Nạp xu:</strong> Nhấn nút <strong>🪙 Nạp xu</strong> (hoặc phím <code>N</code>) để thêm xu vào ví.</li>
+              <li><strong class="text-white">Soi phong độ 6 chiến mã:</strong> Xem 3 cột chỉ số ở bảng bên phải — <span class="text-amber-300 font-semibold">Đầu đua</span> (bứt tốc sớm), <span class="text-cyan-300 font-semibold">Tăng tốc</span> (giữ nhịp giữa chặng), <span class="text-emerald-300 font-semibold">Nước rút</span> (bứt phá đoạn cuối về đích). Chưa ưng tỷ lệ thì bấm <strong>🔄 Đổi tỷ lệ</strong> (phím <code>Space</code>).</li>
+              <li><strong class="text-white">Đặt cược:</strong> Chọn mức nhấn <code>+1 / +5 / +10</code>, bấm <strong>chuột trái</strong> vào ô cặp ngựa để thêm xu (<strong>chuột phải</strong> để rút bớt), hoặc bấm <strong>🔁 Cược lại</strong> để lặp lại kèo ván trước.</li>
+              <li><strong class="text-white">Xuất phát:</strong> Nhấn <strong>▶ BẮT ĐẦU ĐUA</strong> (hoặc <code>Enter</code>). Camera sẽ bám sát đàn ngựa chạy đủ 1 vòng trường đua tới vạch đích!</li>
+            </ol>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="rounded-xl bg-slate-950/80 border border-slate-800 p-3 space-y-1.5">
+              <div class="font-black text-cyan-300 text-xs uppercase">3. Phím tắt đặt cược nhanh</div>
+              <div class="space-y-1 font-mono-num text-[11px]">
+                <div><span class="text-amber-300 font-bold">T R E W Q</span> : Cược 1-2 → 1-6</div>
+                <div><span class="text-amber-300 font-bold">F D S A</span>   : Cược 2-3 → 2-6</div>
+                <div><span class="text-amber-300 font-bold">P O I</span>     : Cược 3-4 → 3-6</div>
+                <div><span class="text-amber-300 font-bold">L K .</span>     : Cược 4-5, 4-6, 5-6</div>
+                <div><span class="text-cyan-300 font-bold">ENTER</span>     : Bắt đầu / Ván mới</div>
+                <div><span class="text-emerald-300 font-bold">N / SPACE</span> : Nạp xu / Đổi tỷ lệ</div>
+                <div><span class="text-slate-300 font-bold">F1 / ESC</span>  : Mở / Đóng hướng dẫn</div>
+              </div>
+            </div>
+            <div class="rounded-xl bg-slate-950/80 border border-slate-800 p-3 space-y-1.5">
+              <div class="font-black text-purple-300 text-xs uppercase">4. Tính năng nâng cao</div>
+              <ul class="list-disc list-inside space-y-1 text-[11px] text-slate-300">
+                <li><strong>🌐 Song ngữ VI / EN:</strong> Chuyển đổi trực tiếp giữa Tiếng Việt & English mọi lúc.</li>
+                <li><strong>⚡ Tốc độ 1× / 2× / 3×:</strong> Tăng tốc đường đua để cày nhiều ván nhanh hơn.</li>
+                <li><strong>👥 1–4 Người chơi:</strong> Chơi chung máy — chuyển từng người ở thanh trên đầu để đặt cược riêng.</li>
+                <li><strong>⚙️ DIPSW:</strong> Chỉnh giới hạn cược (10–99 xu), số xu mỗi lần nạp và tỷ lệ trả thưởng.</li>
+              </ul>
+            </div>
+          </div>
+          <div class="rounded-xl bg-amber-500/10 border border-amber-400/30 p-3 text-center">
+            <div class="font-black text-amber-300 text-xs">Make by Bonano</div>
+            <div class="text-[11px] text-slate-400 mt-0.5">Đua Ngựa • Make by Bonano</div>
+          </div>`
+      },
+      en: {
+        hdrTitle: 'HORSE RACING',
+        hdrBadge: 'HD 3D',
+        hdrSub: 'Make by Bonano',
+        langBtn: '🌐 EN',
+        soundOn: '🔊 Sound On',
+        soundOff: '🔇 Muted',
+        playersBtn: n => `👥 ${n}P`,
+        settingsBtn: '⚙️ Settings',
+        helpBtn: '❓ Guide (F1)',
+        race: 'RACE',
+        credits: 'CREDITS:',
+        totalBet: 'BET:',
+        lastWin: 'WIN:',
+        unit: 'cr',
+        jackpot: '🔥 BONUS ODDS ×2',
+        phaseBet: 'BET NOW',
+        phaseRace: 'RACING...',
+        phaseResult: 'RESULTS',
+        startBtn: '▶ START RACE (ENTER)',
+        racingBtn: '🐎 RACING...',
+        nextBtn: '⏭ NEXT RACE (ENTER)',
+        statusBetEmpty: 'Click any pair or press Q–T, A–F, I–P, K–L, . to place bets!',
+        statusBetReady: amt => `Bet placed: ${amt} cr — Press START (Enter) to launch!`,
+        statusRacing: 'Horses are thundering around the 2,400m stadium oval!',
+        statusResult: (pair, mult) => `Winning Quinella: ${pair} (×${mult})`,
+        betTitle: 'ODDS & BETTING BOARD (15 QUINELLA PAIRS)',
+        betHint: 'Left-click or press keys (Q–T, A–F, I–P, K–L, .) to add • Right-click to reduce',
+        step: 'Bet Step:',
+        coinIn: 'Coin In',
+        newOdds: '🔄 New Odds',
+        rebet: '🔁 Rebet',
+        clearBet: '✖ Clear',
+        footerCredit: 'Horse Racing • Make by Bonano — For Amusement Only',
+        formTitle: '6 Horses Form',
+        formSub: 'Starter • Sprinter • Finisher',
+        histTab: 'History',
+        statsTab: '🏆 Stats',
+        histEmpty: 'No races yet. Place your bets and hit Start!',
+        camModes: ['🎥 TV Broadcast', '🎥 3D Chase Cam', '🎥 Helicopter'],
+        surfTurf: '🌿 Turf Course',
+        surfDirt: '🏜️ Dirt Track',
+        orderLbl: 'Order:',
+        playerName: i => `Player ${i}`,
+        betTag: amt => `(bet ${amt})`,
+        winsLbl: 'Wins:',
+        racesUnit: 'races',
+        totalWonLbl: 'Total Won:',
+        bestWinLbl: 'Best Hit:',
+        toastNoCoins: 'Out of credits! Press "Coin In" (N) to add credits.',
+        toastMaxBet: lim => `Max bet limit reached (${lim} per pair)!`,
+        toastNoRebet: 'No previous bet to repeat.',
+        toastRebetOk: amt => `Repeated last bet (${amt} cr)!`,
+        toastRebetLow: 'Not enough credits to repeat last bet.',
+        toastCoinIn: (amt, name) => `+${amt} credits for ${name}!`,
+        toastClearFirst: 'Clear active bets before rolling new odds!',
+        toastNewOdds: 'Generated fresh horse form & new odds!',
+        toastPlayers: n => `Switched to ${n}-Player mode!`,
+        toastSaved: 'DIPSW settings saved!',
+        toastReset: 'All saved data cleared!',
+        toastLang: 'Switched to English!',
+        bannerWinTitle: (f, s, k, m) => `🏆 FINISH: #${f} & #${s} (PAIR ${k} ×${m})`,
+        bannerWinSub: lines => `BIG WIN! ${lines}`,
+        bannerLoseTitle: (f, s) => `🏁 RESULT: #${f} 1ST — #${s} 2ND`,
+        bannerLoseSub: (k, m) => `Winning pair: ${k} (×${m}) • Press ENTER for next race`,
+        trackBrandSub: 'INTERNATIONAL STADIUM • 2400M',
+        remDist: rem => `REMAINING: ${rem}m / 2400m`,
+        sections: ['STARTING STRETCH', 'RIGHT TURN #1', 'BACKSTRETCH', 'FINAL TURN #2', '🔥 HOME STRETCH'],
+        tabSetDipsw: '⚙️ Settings (DIPSW)',
+        tabSetGuide: '📖 How to Play',
+        cfgLang: '🌐 Language / Ngôn ngữ',
+        cfgBetLimit: 'DIPSW 1 — Max Bet Limit / Pair',
+        cfgCoinStep: 'DIPSW 2 — Credits per Coin In',
+        cfgDiff: 'DIPSW 3 — Payout Difficulty',
+        optGen: 'Generous (Easy)',
+        optArc: 'Balanced (Standard)',
+        optHard: 'Hard (High Variance)',
+        cfgPlayers: 'DIPSW 4 — Local Players (Hotseat)',
+        btnOpenGuide: '📖 Open Detailed How-To-Play →',
+        btnResetSave: '🗑 Reset Save',
+        btnSaveDipsw: 'Save & Close',
+        horseNames: ['Red Comet #1', 'White Dragon #2', 'Blue Gale #3', 'Golden Sun #4', 'Emerald #5', 'Violet Bolt #6'],
+        guideHtml: `
+          <div class="rounded-xl bg-slate-950/80 border border-emerald-500/30 p-3 space-y-1.5">
+            <div class="font-black text-emerald-300 text-xs uppercase tracking-wide">1. Quinella Rules (6 Horses — 15 Pairs)</div>
+            <p>Each race features <strong>6 horses (#1 to #6)</strong> competing over a full <strong>2,400m oval stadium lap</strong>. Bet on one or more of the <strong>15 Quinella pairs</strong> (<code>1-2</code> through <code>5-6</code>).</p>
+            <p>• <strong>How to Win:</strong> Your chosen pair wins if those two horses finish <strong>1st and 2nd in either order</strong>.<br>
+            • <strong>Payout Formula:</strong> <code>Win = Bet × Odds</code>. Example: betting <strong>10 cr</strong> on <code>2-5</code> at <code>×18</code> pays <strong>180 cr</strong> if #5 finishes 1st and #2 finishes 2nd!<br>
+            • <strong>Bonus Race (🔥 BONUS ODDS ×2):</strong> Randomly triggers boosted odds across the entire board.</p>
+          </div>
+          <div class="rounded-xl bg-slate-950/80 border border-slate-800 p-3 space-y-1.5">
+            <div class="font-black text-amber-300 text-xs uppercase tracking-wide">2. How to Play in 4 Quick Steps</div>
+            <ol class="list-decimal list-inside space-y-1 text-slate-300">
+              <li><strong class="text-white">Insert Credits:</strong> Click <strong>🪙 Coin In</strong> (or press <code>N</code>) to add credits.</li>
+              <li><strong class="text-white">Check Horse Form:</strong> Review the 3 form bars on the right — <span class="text-amber-300 font-semibold">Starter</span> (early burst), <span class="text-cyan-300 font-semibold">Sprinter</span> (mid-race pace), and <span class="text-emerald-300 font-semibold">Finisher</span> (home stretch kick). Press <strong>🔄 New Odds</strong> (<code>Space</code>) to re-roll before betting.</li>
+              <li><strong class="text-white">Place Bets:</strong> Pick a step (<code>+1 / +5 / +10</code>), <strong>left-click</strong> pairs to add (<strong>right-click</strong> to subtract), or hit <strong>🔁 Rebet</strong> to repeat your previous wager.</li>
+              <li><strong class="text-white">Start Race:</strong> Press <strong>▶ START RACE</strong> (<code>Enter</code>). The 2D camera follows the pack around the entire oval stadium to the finish line!</li>
+            </ol>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="rounded-xl bg-slate-950/80 border border-slate-800 p-3 space-y-1.5">
+              <div class="font-black text-cyan-300 text-xs uppercase">3. Quick Betting Hotkeys</div>
+              <div class="space-y-1 font-mono-num text-[11px]">
+                <div><span class="text-amber-300 font-bold">T R E W Q</span> : Bet 1-2 → 1-6</div>
+                <div><span class="text-amber-300 font-bold">F D S A</span>   : Bet 2-3 → 2-6</div>
+                <div><span class="text-amber-300 font-bold">P O I</span>     : Bet 3-4 → 3-6</div>
+                <div><span class="text-amber-300 font-bold">L K .</span>     : Bet 4-5, 4-6, 5-6</div>
+                <div><span class="text-cyan-300 font-bold">ENTER</span>     : Start / Next Race</div>
+                <div><span class="text-emerald-300 font-bold">N / SPACE</span> : Coin In / New Odds</div>
+                <div><span class="text-slate-300 font-bold">F1 / ESC</span>  : Toggle Guide / Close</div>
+              </div>
+            </div>
+            <div class="rounded-xl bg-slate-950/80 border border-slate-800 p-3 space-y-1.5">
+              <div class="font-black text-purple-300 text-xs uppercase">4. Modern Upgrades</div>
+              <ul class="list-disc list-inside space-y-1 text-[11px] text-slate-300">
+                <li><strong>🌐 Bilingual VI / EN:</strong> Toggle Vietnamese & English seamlessly anytime.</li>
+                <li><strong>⚡ 1× / 2× / 3× Speed:</strong> Fast-forward races at your preferred pace.</li>
+                <li><strong>👥 1–4 Players:</strong> Local hotseat mode with individual wallets & leaderboard.</li>
+                <li><strong>⚙️ DIPSW:</strong> Customize max bet (10–99), coin step, and payout difficulty.</li>
+              </ul>
+            </div>
+          </div>
+          <div class="rounded-xl bg-amber-500/10 border border-amber-400/30 p-3 text-center">
+            <div class="font-black text-amber-300 text-xs">Make by Bonano</div>
+            <div class="text-[11px] text-slate-400 mt-0.5">Horse Racing • Make by Bonano</div>
+          </div>`
+      }
+    };
+    function T() { return I18N[state.lang] || I18N.vi; }
+
+    const HORSES_META = [
+      { id: 1, name: 'Xích Thố #1',   color: '#ef4444', silk: '#fef08a', badgeBg: 'bg-red-600 text-white' },
+      { id: 2, name: 'Bạch Long #2',  color: '#f8fafc', silk: '#0ea5e9', badgeBg: 'bg-slate-100 text-slate-950' },
+      { id: 3, name: 'Thanh Phong #3',color: '#3b82f6', silk: '#fde047', badgeBg: 'bg-blue-600 text-white' },
+      { id: 4, name: 'Hoàng Kim #4',  color: '#eab308', silk: '#1e293b', badgeBg: 'bg-yellow-400 text-slate-950' },
+      { id: 5, name: 'Lục Bảo #5',    color: '#10b981', silk: '#ffffff', badgeBg: 'bg-emerald-600 text-white' },
+      { id: 6, name: 'Tử Điện #6',    color: '#a855f7', silk: '#fbcfe8', badgeBg: 'bg-purple-600 text-white' },
+    ];
+
+    // Authentic KRACE.EXE keyboard layout (0x439118..0x439194)
+    const PAIRS = [
+      { id: '1-2', a: 1, b: 2, key: 'T' },
+      { id: '1-3', a: 1, b: 3, key: 'R' },
+      { id: '1-4', a: 1, b: 4, key: 'E' },
+      { id: '1-5', a: 1, b: 5, key: 'W' },
+      { id: '1-6', a: 1, b: 6, key: 'Q' },
+      { id: '2-3', a: 2, b: 3, key: 'F' },
+      { id: '2-4', a: 2, b: 4, key: 'D' },
+      { id: '2-5', a: 2, b: 5, key: 'S' },
+      { id: '2-6', a: 2, b: 6, key: 'A' },
+      { id: '3-4', a: 3, b: 4, key: 'P' },
+      { id: '3-5', a: 3, b: 5, key: 'O' },
+      { id: '3-6', a: 3, b: 6, key: 'I' },
+      { id: '4-5', a: 4, b: 5, key: 'L' },
+      { id: '4-6', a: 4, b: 6, key: 'K' },
+      { id: '5-6', a: 5, b: 6, key: '.' },
+    ];
+
+    const SAVE_KEY = 'krace_2001_hd_viethoa_v1';
+
+    const state = {
+      lang: 'vi',
+      phase: 'BETTING', // BETTING | RACING | RESULT
+      raceNum: 1,
+      speedMult: 1,
+      soundOn: true,
+      betStep: 1,
+      config: {
+        betLimit: 50,
+        coinStep: 50,
+        difficulty: 'arcade',
+        numPlayers: 1,
+      },
+      activePlayer: 0,
+      players: [
+        { name: 'Người chơi 1', credits: 100, bets: {}, lastBets: {}, lastWin: 0, totalWon: 0, winsCount: 0, bestWin: 0 }
+      ],
+      horses: [],
+      odds: {},
+      jackpotRace: false,
+      winningPair: null,
+      history: [],
+      // Race simulation (long winding 2400m course + 2D tracking camera)
+      trackLength: 2400,
+      cameraX: 0,
+      cameraY: 0,
+      camMode: 0,       // 0 = TV Broadcast, 1 = 3D Chase, 2 = Helicopter
+      surface: 'turf',  // 'turf' | 'dirt'
+      camPos: { x: 0, y: 20, z: 0 },
+      camLook: { x: 0, y: 2, z: -180 },
+      finishFlash: 0,
+      gateOpen: 0,
+      raceTime: 0,
+      finishedOrder: [],
+      particles: [],
+      confetti: [],
+      lastHoofTime: 0,
+    };
+
+    // =========================================================
+    // 2. WEB AUDIO SYNTHESIZER (RETRO ARCADE SOUND EFFECTS)
+    // =========================================================
+    let audioCtx = null;
+    function ensureAudio() {
+      if (!state.soundOn) return null;
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function playTone(freq, dur, type = 'square', gainVal = 0.08, delay = 0) {
+      const ctx = ensureAudio();
+      if (!ctx) return;
+      const now = ctx.currentTime + delay;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(gainVal, now);
+      gain.gain.exponentialRampToValueAtTime(0.0008, now + dur);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + dur);
+    }
+
+    const sfx = {
+      coin() {
+        playTone(988, 0.08, 'square', 0.09, 0);
+        playTone(1319, 0.18, 'square', 0.09, 0.07);
+      },
+      bet() {
+        playTone(620, 0.05, 'triangle', 0.09, 0);
+      },
+      clear() {
+        playTone(300, 0.08, 'sawtooth', 0.06, 0);
+      },
+      bugle() {
+        // Classic racetrack Call to the Post fanfare
+        const notes = [
+          [523, 0.12, 0.00], [659, 0.12, 0.13], [784, 0.12, 0.26],
+          [1046, 0.22, 0.39], [784, 0.11, 0.63], [1046, 0.35, 0.75]
+        ];
+        notes.forEach(([f, d, t]) => playTone(f, d, 'triangle', 0.11, t));
+      },
+      hoof() {
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(110 + Math.random() * 45, now);
+        osc.frequency.exponentialRampToValueAtTime(45, now + 0.045);
+        g.gain.setValueAtTime(0.04, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
+        osc.connect(g); g.connect(ctx.destination);
+        osc.start(now); osc.stop(now + 0.05);
+      },
+      win() {
+        const melody = [523, 659, 784, 1046, 784, 1046, 1319];
+        melody.forEach((f, i) => playTone(f, 0.14, 'square', 0.09, i * 0.095));
+      },
+      lose() {
+        playTone(330, 0.18, 'sawtooth', 0.06, 0);
+        playTone(262, 0.32, 'sawtooth', 0.06, 0.18);
+      }
+    };
+
+    // =========================================================
+    // 3. PERSISTENCE (SAFE LOCALSTORAGE)
+    // =========================================================
+    function saveState() {
+      try {
+        const payload = {
+          lang: state.lang,
+          raceNum: state.raceNum,
+          config: state.config,
+          players: state.players.map(p => ({
+            name: p.name, credits: p.credits, totalWon: p.totalWon, winsCount: p.winsCount, bestWin: p.bestWin
+          })),
+          history: state.history.slice(0, 20),
+        };
+        localStorage.setItem(SAVE_KEY, JSON.stringify(payload));
+      } catch (e) {}
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(SAVE_KEY);
+        if (!raw) return;
+        const data = JSON.parse(raw);
+        if (data.lang === 'vi' || data.lang === 'en') state.lang = data.lang;
+        if (data.raceNum) state.raceNum = data.raceNum;
+        if (data.config) Object.assign(state.config, data.config);
+        if (Array.isArray(data.players) && data.players.length > 0) {
+          state.players = data.players.map((p, idx) => ({
+            name: p.name || `Người chơi ${idx + 1}`,
+            credits: typeof p.credits === 'number' ? p.credits : 100,
+            bets: {}, lastBets: {}, lastWin: 0,
+            totalWon: p.totalWon || 0,
+            winsCount: p.winsCount || 0,
+            bestWin: p.bestWin || 0,
+          }));
+        }
+        if (Array.isArray(data.history)) state.history = data.history.slice(0, 20);
+      } catch (e) {}
+    }
+
+    function syncPlayerCount(n) {
+      const target = Math.max(1, Math.min(4, Number(n) || 1));
+      state.config.numPlayers = target;
+      while (state.players.length < target) {
+        state.players.push({
+          name: `Người chơi ${state.players.length + 1}`,
+          credits: 100, bets: {}, lastBets: {}, lastWin: 0,
+          totalWon: 0, winsCount: 0, bestWin: 0
+        });
+      }
+      if (state.players.length > target) {
+        state.players = state.players.slice(0, target);
+      }
+      if (state.activePlayer >= target) state.activePlayer = 0;
+    }
+
+    // =========================================================
+    // 4. ODDS & HORSE FORM GENERATOR
+    // =========================================================
+    function generateRaceSetup() {
+      state.winningPair = null;
+      state.finishedOrder = [];
+      state.cameraX = 0;
+      state.cameraY = 0;
+      state.gateOpen = 0;
+      state.raceTime = 0;
+      state.particles = [];
+      state.confetti = [];
+      state.jackpotRace = Math.random() < 0.16;
+
+      // Assign randomized form (Starter / Sprinter / Finisher) to 6 horses
+      state.horses = HORSES_META.map(meta => {
+        const starter  = 2 + Math.floor(Math.random() * 4); // 2..5
+        const sprinter = 2 + Math.floor(Math.random() * 4);
+        const finisher = 2 + Math.floor(Math.random() * 4);
+        const power = starter * 0.28 + sprinter * 0.36 + finisher * 0.36;
+        return {
+          ...meta,
+          starter, sprinter, finisher, power,
+          x: 0, speed: 0, stride: Math.random() * Math.PI * 2,
+          finished: false, finishTime: 0,
+        };
+      });
+
+      // Compute realistic Quinella odds based on pair power
+      const totalPow = state.horses.reduce((s, h) => s + Math.pow(h.power, 2.2), 0);
+      const probs = state.horses.map(h => Math.pow(h.power, 2.2) / totalPow);
+      const margin = state.config.difficulty === 'generous' ? 1.06
+                   : state.config.difficulty === 'hard' ? 0.84 : 0.94;
+
+      state.odds = {};
+      PAIRS.forEach(pair => {
+        const pa = probs[pair.a - 1];
+        const pb = probs[pair.b - 1];
+        // Harville approximation for Quinella probability
+        const pAB = pa * (pb / (1 - pa)) + pb * (pa / (1 - pb));
+        let mult = Math.round((margin / Math.max(pAB, 0.01)) * (state.jackpotRace ? 1.5 : 1));
+        mult = Math.max(3, Math.min(99, mult));
+        state.odds[pair.id] = mult;
+      });
+    }
+
+    // =========================================================
+    // 5. BETTING & UI CONTROLS
+    // =========================================================
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.style.opacity = '1';
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { el.style.opacity = '0'; }, 1900);
+    }
+
+    function curPlayer() {
+      return state.players[state.activePlayer];
+    }
+
+    function getTotalBet(player) {
+      return Object.values(player.bets).reduce((s, v) => s + v, 0);
+    }
+
+    function adjustBet(pairId, delta) {
+      if (state.phase !== 'BETTING') return;
+      const p = curPlayer();
+      const cur = p.bets[pairId] || 0;
+      if (delta > 0) {
+        const maxAdd = Math.min(delta, state.config.betLimit - cur, p.credits);
+        if (maxAdd <= 0) {
+          showToast(p.credits <= 0 ? T().toastNoCoins : T().toastMaxBet(state.config.betLimit));
+          return;
+        }
+        p.bets[pairId] = cur + maxAdd;
+        p.credits -= maxAdd;
+        sfx.bet();
+      } else if (delta < 0 && cur > 0) {
+        const rem = Math.min(-delta, cur);
+        p.bets[pairId] = cur - rem;
+        if (p.bets[pairId] === 0) delete p.bets[pairId];
+        p.credits += rem;
+        sfx.clear();
+      }
+      renderUI();
+    }
+
+    function clearBets() {
+      if (state.phase !== 'BETTING') return;
+      const p = curPlayer();
+      const refund = getTotalBet(p);
+      if (refund > 0) {
+        p.credits += refund;
+        p.bets = {};
+        sfx.clear();
+        renderUI();
+      }
+    }
+
+    function rebetLast() {
+      if (state.phase !== 'BETTING') return;
+      const p = curPlayer();
+      const entries = Object.entries(p.lastBets);
+      if (entries.length === 0) {
+        showToast(T().toastNoRebet);
+        return;
+      }
+      clearBets();
+      let placed = 0;
+      for (const [pairId, amt] of entries) {
+        const add = Math.min(amt, state.config.betLimit, p.credits);
+        if (add > 0) {
+          p.bets[pairId] = add;
+          p.credits -= add;
+          placed += add;
+        }
+      }
+      if (placed > 0) {
+        sfx.bet();
+        showToast(T().toastRebetOk(placed));
+      } else {
+        showToast(T().toastRebetLow);
+      }
+      renderUI();
+    }
+
+    function coinIn() {
+      const p = curPlayer();
+      p.credits += state.config.coinStep;
+      sfx.coin();
+      showToast(T().toastCoinIn(state.config.coinStep, T().playerName(state.activePlayer + 1)));
+      saveState();
+      renderUI();
+    }
+
+    function newOdds() {
+      if (state.phase !== 'BETTING') return;
+      const anyBet = state.players.some(p => getTotalBet(p) > 0);
+      if (anyBet) {
+        showToast(T().toastClearFirst);
+        return;
+      }
+      generateRaceSetup();
+      sfx.bet();
+      showToast(T().toastNewOdds);
+      renderUI();
+    }
+
+    function startRace() {
+      if (state.phase === 'RACING') return;
+      if (state.phase === 'RESULT') {
+        // Prepare next race
+        state.phase = 'BETTING';
+        state.raceNum += 1;
+        state.players.forEach(p => { p.bets = {}; p.lastWin = 0; });
+        generateRaceSetup();
+        hideBanner();
+        renderUI();
+        return;
+      }
+      // Save lastBets snapshot for Rebet
+      state.players.forEach(p => {
+        if (getTotalBet(p) > 0) p.lastBets = { ...p.bets };
+        p.lastWin = 0;
+      });
+      state.phase = 'RACING';
+      state.raceTime = 0;
+      state.gateOpen = 0;
+      state.cameraX = 0;
+      state.cameraY = 0;
+      state.finishedOrder = [];
+      state.horses.forEach(h => {
+        h.x = 0; h.speed = 0; h.finished = false; h.finishTime = 0;
+        // Per-race random surge profile so underdogs can upset!
+        h.raceLuck = 0.86 + Math.random() * 0.28;
+        h.surgePoint = 0.35 + Math.random() * 0.5;
+      });
+      hideBanner();
+      sfx.bugle();
+      renderUI();
+    }
+
+    function finishRace() {
+      state.phase = 'RESULT';
+      const first = state.finishedOrder[0];
+      const second = state.finishedOrder[1];
+      const a = Math.min(first.id, second.id);
+      const b = Math.max(first.id, second.id);
+      const winKey = `${a}-${b}`;
+      state.winningPair = winKey;
+      const mult = state.odds[winKey];
+
+      let anyPlayerWon = false;
+      let summaryLines = [];
+      state.players.forEach(p => {
+        const betAmt = p.bets[winKey] || 0;
+        if (betAmt > 0) {
+          const won = betAmt * mult;
+          p.credits += won;
+          p.lastWin = won;
+          p.totalWon += won;
+          p.winsCount += 1;
+          if (won > p.bestWin) p.bestWin = won;
+          anyPlayerWon = true;
+          summaryLines.push(`${T().playerName(state.players.indexOf(p) + 1)}: +${won} ${T().unit}`);
+        }
+      });
+
+      state.history.unshift({
+        race: state.raceNum,
+        first: first.id,
+        second: second.id,
+        pair: winKey,
+        odds: mult,
+        won: state.players.reduce((s, p) => s + p.lastWin, 0),
+      });
+      if (state.history.length > 20) state.history.pop();
+      saveState();
+
+      if (anyPlayerWon) {
+        sfx.win();
+        spawnConfetti();
+        showBanner(
+          T().bannerWinTitle(first.id, second.id, winKey, mult),
+          T().bannerWinSub(summaryLines.join(' • '))
+        );
+      } else {
+        sfx.lose();
+        showBanner(
+          T().bannerLoseTitle(first.id, second.id),
+          T().bannerLoseSub(winKey, mult)
+        );
+      }
+      renderUI();
+    }
+
+    function showBanner(title, sub) {
+      document.getElementById('bannerTitle').textContent = title;
+      document.getElementById('bannerSub').textContent = sub;
+      document.getElementById('bannerOverlay').style.opacity = '1';
+    }
+    function hideBanner() {
+      document.getElementById('bannerOverlay').style.opacity = '0';
+    }
+
+    // =========================================================
+    // 6. DOM RENDERING
+    // =========================================================
+    function applyStaticI18n() {
+      const t = T();
+      document.documentElement.lang = state.lang;
+      document.getElementById('hdrTitle').textContent = t.hdrTitle;
+      document.getElementById('hdrBadge').textContent = t.hdrBadge;
+      document.getElementById('hdrSub').textContent = t.hdrSub;
+      document.getElementById('btnLang').textContent = t.langBtn;
+      document.getElementById('btnDipsw').textContent = t.settingsBtn;
+      document.getElementById('btnHelp').textContent = t.helpBtn;
+      document.getElementById('lblRace').textContent = t.race;
+      document.getElementById('lblCredits').textContent = t.credits;
+      document.getElementById('lblTotalBet').textContent = t.totalBet;
+      document.getElementById('lblLastWin').textContent = t.lastWin;
+      document.getElementById('jackpotBadge').textContent = t.jackpot;
+      document.getElementById('lblBetTitle').textContent = t.betTitle;
+      document.getElementById('lblBetHint').textContent = t.betHint;
+      document.getElementById('lblStep').textContent = t.step;
+      document.getElementById('lblCoinIn').textContent = t.coinIn;
+      document.getElementById('lblNewOdds').textContent = t.newOdds;
+      document.getElementById('lblRebet').textContent = t.rebet;
+      document.getElementById('lblClearBet').textContent = t.clearBet;
+      document.getElementById('lblFooterCredit').textContent = t.footerCredit;
+      document.getElementById('lblFormTitle').textContent = t.formTitle;
+      document.getElementById('lblFormSub').textContent = t.formSub;
+      document.getElementById('lblHistTab').textContent = t.histTab;
+      document.getElementById('lblStatsTab').textContent = t.statsTab;
+      document.getElementById('tabSetDipsw').textContent = t.tabSetDipsw;
+      document.getElementById('tabSetGuide').textContent = t.tabSetGuide;
+      document.getElementById('lblCfgLang').textContent = t.cfgLang;
+      document.getElementById('lblCfgBetLimit').textContent = t.cfgBetLimit;
+      document.getElementById('lblCfgCoinStep').textContent = t.cfgCoinStep;
+      document.getElementById('lblCfgDiff').textContent = t.cfgDiff;
+      document.getElementById('optDiffGen').textContent = t.optGen;
+      document.getElementById('optDiffArc').textContent = t.optArc;
+      document.getElementById('optDiffHard').textContent = t.optHard;
+      document.getElementById('lblCfgPlayers').textContent = t.cfgPlayers;
+      document.getElementById('btnOpenGuideFromSet').textContent = t.btnOpenGuide;
+      document.getElementById('btnResetSave').textContent = t.btnResetSave;
+      document.getElementById('btnSaveDipsw').textContent = t.btnSaveDipsw;
+      document.getElementById('paneSetGuide').innerHTML = t.guideHtml;
+      const bCam = document.getElementById('btnCamMode');
+      if (bCam) bCam.textContent = t.camModes[state.camMode % t.camModes.length];
+      const bSurf = document.getElementById('btnSurface');
+      if (bSurf) bSurf.textContent = state.surface === 'turf' ? t.surfTurf : t.surfDirt;
+    }
+
+    function renderUI() {
+      applyStaticI18n();
+      const t = T();
+      const p = curPlayer();
+      document.getElementById('raceNum').textContent = state.raceNum;
+      document.getElementById('hudCredits').textContent = p.credits;
+      document.getElementById('hudTotalBet').textContent = getTotalBet(p);
+      document.getElementById('hudLastWin').textContent = p.lastWin;
+      document.getElementById('coinStepLabel').textContent = state.config.coinStep;
+      document.getElementById('speedLabel').textContent = `${state.speedMult}×`;
+      document.getElementById('btnSound').textContent = state.soundOn ? t.soundOn : t.soundOff;
+      document.getElementById('btnPlayers').textContent = t.playersBtn(state.config.numPlayers);
+      document.getElementById('jackpotBadge').classList.toggle('hidden', !state.jackpotRace);
+
+      const badge = document.getElementById('phaseBadge');
+      const startBtn = document.getElementById('btnStart');
+      const statusMsg = document.getElementById('statusMsg');
+      if (state.phase === 'BETTING') {
+        badge.textContent = t.phaseBet;
+        badge.className = 'px-2 py-0.5 rounded-full font-bold bg-amber-500/20 text-amber-300 border border-amber-400/30';
+        startBtn.textContent = t.startBtn;
+        startBtn.disabled = false;
+        startBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+        statusMsg.textContent = getTotalBet(p) > 0 ? t.statusBetReady(getTotalBet(p)) : t.statusBetEmpty;
+      } else if (state.phase === 'RACING') {
+        badge.textContent = t.phaseRace;
+        badge.className = 'px-2 py-0.5 rounded-full font-bold bg-emerald-500/25 text-emerald-300 border border-emerald-400/40 animate-pulse';
+        startBtn.textContent = t.racingBtn;
+        startBtn.disabled = true;
+        startBtn.classList.add('opacity-50', 'cursor-not-allowed');
+        statusMsg.textContent = t.statusRacing;
+      } else {
+        badge.textContent = t.phaseResult;
+        badge.className = 'px-2 py-0.5 rounded-full font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-400/40';
+        startBtn.textContent = t.nextBtn;
+        startBtn.disabled = false;
+        startBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+        statusMsg.textContent = t.statusResult(state.winningPair, state.odds[state.winningPair]);
+      }
+
+      // Multi-player bar
+      const pBar = document.getElementById('playerBar');
+      if (state.players.length > 1) {
+        pBar.classList.remove('hidden');
+        pBar.classList.add('flex');
+        pBar.innerHTML = state.players.map((pl, idx) => {
+          const active = idx === state.activePlayer;
+          return `<button data-pidx="${idx}" class="px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-2 border transition ${
+            active ? 'bg-amber-400 text-slate-950 border-amber-300 shadow' : 'bg-slate-800 text-slate-300 border-slate-700 hover:bg-slate-700'
+          }">
+            <span>${t.playerName(idx + 1)}</span>
+            <span class="font-mono-num px-1.5 py-0.5 rounded ${active ? 'bg-slate-950/20' : 'bg-slate-900'}">${pl.credits} ${t.unit}</span>
+            ${getTotalBet(pl) > 0 ? `<span class="text-[10px] ${active ? 'text-slate-900' : 'text-cyan-300'}">${t.betTag(getTotalBet(pl))}</span>` : ''}
+          </button>`;
+        }).join('');
+      } else {
+        pBar.classList.add('hidden');
+        pBar.classList.remove('flex');
+      }
+
+      // 15 Quinella Betting Grid
+      const grid = document.getElementById('betGrid');
+      grid.innerHTML = PAIRS.map(pair => {
+        const mult = state.odds[pair.id] || 10;
+        const bet = p.bets[pair.id] || 0;
+        const isWin = state.phase === 'RESULT' && state.winningPair === pair.id;
+        const hA = HORSES_META[pair.a - 1];
+        const hB = HORSES_META[pair.b - 1];
+        return `
+          <button data-pair="${pair.id}" class="bet-cell relative rounded-xl p-2 sm:p-2.5 bg-slate-950/90 border border-slate-700/80 hover:border-amber-400/60 text-left flex flex-col justify-between ${bet > 0 ? 'has-bet' : ''} ${isWin ? 'win-cell' : ''}">
+            <div class="flex items-center justify-between gap-1">
+              <div class="flex items-center gap-1">
+                <span class="w-4 h-4 rounded-full text-[10px] font-black flex items-center justify-center ${hA.badgeBg}">${pair.a}</span>
+                <span class="text-slate-500 text-[10px] font-bold">-</span>
+                <span class="w-4 h-4 rounded-full text-[10px] font-black flex items-center justify-center ${hB.badgeBg}">${pair.b}</span>
+              </div>
+              <span class="px-1.5 py-0.5 rounded bg-slate-800 text-[10px] font-mono-num text-slate-400">${pair.key}</span>
+            </div>
+            <div class="mt-2 flex items-baseline justify-between">
+              <span class="font-mono-num text-base sm:text-lg font-black ${mult >= 25 ? 'text-rose-400' : mult >= 12 ? 'text-amber-300' : 'text-emerald-300'}">×${mult}</span>
+              <span class="font-mono-num text-xs font-bold ${bet > 0 ? 'text-amber-300' : 'text-slate-600'}">${bet > 0 ? bet + ' ' + t.unit : '—'}</span>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      // Horse Stats List
+      const hList = document.getElementById('horseStatsList');
+      hList.innerHTML = state.horses.map(h => {
+        const dots = (val, col) => `<div class="flex gap-0.5">${Array.from({length: 5}, (_, i) => `<span class="w-1.5 h-2.5 rounded-sm ${i < val ? col : 'bg-slate-800'}"></span>`).join('')}</div>`;
+        return `
+          <div class="flex items-center justify-between gap-2 px-2 py-1.5 rounded-lg bg-slate-950/70 border border-slate-800/80 text-[11px]">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="w-5 h-5 rounded-md font-black flex items-center justify-center shrink-0 ${h.badgeBg}">${h.id}</span>
+              <span class="font-bold text-slate-200 truncate">${t.horseNames[h.id - 1]}</span>
+            </div>
+            <div class="flex items-center gap-2 shrink-0" title="Đầu đua / Tăng tốc / Nước rút">
+              ${dots(h.starter, 'bg-amber-400')}
+              ${dots(h.sprinter, 'bg-cyan-400')}
+              ${dots(h.finisher, 'bg-emerald-400')}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // History Panel
+      document.getElementById('histCount').textContent = state.history.length;
+      const pHist = document.getElementById('panelHistory');
+      if (state.history.length === 0) {
+        pHist.innerHTML = `<div class="text-slate-500 text-center py-4">${t.histEmpty}</div>`;
+      } else {
+        pHist.innerHTML = state.history.map(item => `
+          <div class="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-slate-950/70 border border-slate-800">
+            <span class="font-mono-num text-slate-400">#${item.race}</span>
+            <span class="font-black text-white">🥇#${item.first} 🥈#${item.second}</span>
+            <span class="font-mono-num font-bold text-amber-300">×${item.odds}</span>
+            <span class="font-mono-num font-bold ${item.won > 0 ? 'text-emerald-400' : 'text-slate-600'}">${item.won > 0 ? '+' + item.won : '0'}</span>
+          </div>
+        `).join('');
+      }
+
+      // Stats / Leaderboard Panel
+      const pStats = document.getElementById('panelStats');
+      const ranked = [...state.players].sort((a, b) => b.credits - a.credits);
+      pStats.innerHTML = ranked.map((pl, idx) => `
+        <div class="p-2.5 rounded-lg bg-slate-950/70 border border-slate-800 space-y-1">
+          <div class="flex items-center justify-between">
+            <span class="font-black text-amber-300">${idx === 0 ? '👑 ' : ''}${t.playerName(state.players.indexOf(pl) + 1)}</span>
+            <span class="font-mono-num font-black text-emerald-400">${pl.credits} ${t.unit}</span>
+          </div>
+          <div class="flex items-center justify-between text-[11px] text-slate-400">
+            <span>${t.winsLbl} <strong class="text-white">${pl.winsCount}</strong> ${t.racesUnit}</span>
+            <span>${t.totalWonLbl} <strong class="text-cyan-300">${pl.totalWon}</strong></span>
+            <span>${t.bestWinLbl} <strong class="text-amber-300">${pl.bestWin}</strong></span>
+          </div>
+        </div>
+      `).join('');
+
+      updateLiveOrder();
+    }
+
+    function updateLiveOrder() {
+      const sorted = [...state.horses].sort((a, b) => {
+        if (a.finished && b.finished) return a.finishTime - b.finishTime;
+        if (a.finished) return -1;
+        if (b.finished) return 1;
+        return b.x - a.x;
+      });
+      const el = document.getElementById('liveOrder');
+      el.innerHTML = `<span class="text-slate-400 font-semibold">${T().orderLbl}</span>` + sorted.map((h, i) => `
+        <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-slate-900 border border-slate-800 font-mono-num font-bold">
+          <span class="text-slate-500">${i + 1}.</span>
+          <span class="w-4 h-4 rounded-full text-[10px] font-black inline-flex items-center justify-center ${h.badgeBg}">${h.id}</span>
+        </span>
+      `).join('');
+    }
+
+    // =========================================================
+    // 7. REALISTIC 3D BROADCAST STADIUM RACETRACK RENDERER
+    // =========================================================
+    const canvas = document.getElementById('raceCanvas');
+    const ctx = canvas.getContext('2d');
+    let cw = 800, ch = 380;
+
+    function resizeCanvas() {
+      const wrap = document.getElementById('canvasWrap');
+      const rect = wrap.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      cw = Math.max(320, Math.floor(rect.width));
+      ch = Math.max(220, Math.floor(rect.height));
+      canvas.width = cw * dpr;
+      canvas.height = ch * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    // Procedural organic grass/dirt micro-grain pattern (created once, zero network cost)
+    const grainCanvas = document.createElement('canvas');
+    grainCanvas.width = 128;
+    grainCanvas.height = 128;
+    const gCtx = grainCanvas.getContext('2d');
+    for (let gy = 0; gy < 128; gy += 2) {
+      for (let gx = 0; gx < 128; gx += 2) {
+        const v = Math.random();
+        gCtx.fillStyle = v > 0.5 ? `rgba(255,255,255,${(v - 0.5) * 0.14})` : `rgba(0,0,0,${(0.5 - v) * 0.16})`;
+        gCtx.fillRect(gx, gy, 2, 2);
+      }
+    }
+    const grainPattern = ctx.createPattern(grainCanvas, 'repeat');
+
+    // Spawn realistic kicked-up turf clods / dirt dust in 3D world space
+    function spawnDust3D(x, y, z, tx, tz) {
+      if (state.particles.length > 130) return;
+      const isTurf = state.surface === 'turf';
+      state.particles.push({
+        x, y: y + 0.4, z,
+        vx: -tx * (4 + Math.random() * 6) + (Math.random() - 0.5) * 2.5,
+        vy: 3.5 + Math.random() * 4.5,
+        vz: -tz * (4 + Math.random() * 6) + (Math.random() - 0.5) * 2.5,
+        size: isTurf ? (0.35 + Math.random() * 0.45) : (0.7 + Math.random() * 1.1),
+        life: 0.55 + Math.random() * 0.35,
+        maxLife: 0.85,
+        isTurf,
+        shade: Math.random(),
+      });
+    }
+
+    function spawnConfetti() {
+      const colors = ['#fbbf24', '#34d399', '#38bdf8', '#f43f5e', '#a855f7', '#ffffff'];
+      for (let i = 0; i < 90; i++) {
+        state.confetti.push({
+          x: Math.random() * cw,
+          y: -10 - Math.random() * 120,
+          vx: (Math.random() - 0.5) * 3.2,
+          vy: 1.8 + Math.random() * 3.4,
+          size: 4 + Math.random() * 5,
+          color: colors[i % colors.length],
+          rot: Math.random() * Math.PI * 2,
+          vrot: (Math.random() - 0.5) * 0.22,
+        });
+      }
+    }
+
+    // ---------------------------------------------------------
+    // 3D OVAL STADIUM GEOMETRY (2400m INTERNATIONAL COURSE)
+    // ---------------------------------------------------------
+    // Ground plane is Y = 0. Home Stretch at Z = -r running +X (left -> right).
+    // Clockwise lap viewed from above (+Y):
+    //   1. Home Stretch (Z = -r, X: -halfS -> +halfS)
+    //   2. Turn 1 (right bend, centered at (+halfS, 0), theta: -PI/2 -> +PI/2)
+    //   3. Backstretch (Z = +r, X: +halfS -> -halfS)
+    //   4. Turn 2 (left bend, centered at (-halfS, 0), theta: +PI/2 -> +3*PI/2)
+    // From infield camera looking outward (+normal), right vector ALWAYS == tangent,
+    // so horses always run naturally left-to-right around the entire 360° stadium!
+    const TRACK = {
+      straight: 620,
+      innerR: 165,
+      laneW: 5.8,
+      lanes: 6,
+    };
+    TRACK.trackW = TRACK.laneW * TRACK.lanes; // 34.8 world units
+    TRACK.outerR = TRACK.innerR + TRACK.trackW;
+    TRACK.midR = TRACK.innerR + TRACK.trackW * 0.5;
+    TRACK.circ = 2 * TRACK.straight + 2 * Math.PI * TRACK.midR;
+    TRACK.startOffset = 140; // start/finish positioned along the Home Stretch
+
+    function getTrackFrame(meters, laneFloat) {
+      const r = TRACK.innerR + (laneFloat + 0.5) * TRACK.laneW;
+      const halfS = TRACK.straight * 0.5;
+      let d = (TRACK.startOffset + (meters / state.trackLength) * TRACK.circ) % TRACK.circ;
+      if (d < 0) d += TRACK.circ;
+
+      const s1 = TRACK.straight;
+      const c1 = Math.PI * TRACK.midR;
+      const s2 = TRACK.straight;
+
+      if (d < s1) {
+        const frac = d / s1;
+        return {
+          x: -halfS + frac * TRACK.straight,
+          z: -r,
+          tx: 1, tz: 0,
+          nx: 0, nz: -1,
+          sec: 0,
+        };
+      }
+      d -= s1;
+      if (d < c1) {
+        const frac = d / c1;
+        const theta = -Math.PI * 0.5 + frac * Math.PI;
+        const cosT = Math.cos(theta), sinT = Math.sin(theta);
+        return {
+          x: halfS + cosT * r,
+          z: sinT * r,
+          tx: -sinT, tz: cosT,
+          nx: cosT, nz: sinT,
+          sec: 1,
+        };
+      }
+      d -= c1;
+      if (d < s2) {
+        const frac = d / s2;
+        return {
+          x: halfS - frac * TRACK.straight,
+          z: r,
+          tx: -1, tz: 0,
+          nx: 0, nz: 1,
+          sec: 2,
+        };
+      }
+      d -= s2;
+      const frac = d / c1;
+      const theta = Math.PI * 0.5 + frac * Math.PI;
+      const cosT = Math.cos(theta), sinT = Math.sin(theta);
+      return {
+        x: -halfS + cosT * r,
+        z: sinT * r,
+        tx: -sinT, tz: cosT,
+        nx: cosT, nz: sinT,
+        sec: 3,
+      };
+    }
+
+    // ---------------------------------------------------------
+    // 3D PERSPECTIVE CAMERA & CLIPPING MATH
+    // ---------------------------------------------------------
+    let cam = {
+      px: 0, py: 20, pz: 0,
+      fx: 0, fy: 0, fz: -1,
+      rx: 1, ry: 0, rz: 0,
+      ux: 0, uy: 1, uz: 0,
+      focal: 520,
+      yaw: 0,
+      horizonY: 120,
+    };
+
+    function buildCamera(pos, look, fovDeg = 46) {
+      let fx = look.x - pos.x, fy = look.y - pos.y, fz = look.z - pos.z;
+      const fl = Math.hypot(fx, fy, fz) || 1;
+      fx /= fl; fy /= fl; fz /= fl;
+
+      // right = normalize(cross(forward, (0,1,0))) = (-fz, 0, fx)
+      let rx = -fz, ry = 0, rz = fx;
+      const rl = Math.hypot(rx, rz) || 1;
+      rx /= rl; rz /= rl;
+
+      // up = cross(right, forward)
+      const ux = ry * fz - rz * fy;
+      const uy = rz * fx - rx * fz;
+      const uz = rx * fy - ry * fx;
+
+      const focal = (ch * 0.5) / Math.tan((fovDeg * Math.PI) / 360);
+      // Horizon screen Y: where a ray with fy=0 projects
+      const pitch = Math.asin(Math.max(-0.95, Math.min(0.95, fy)));
+      const horizonY = ch * 0.5 + Math.tan(pitch) * focal;
+
+      cam = {
+        px: pos.x, py: pos.y, pz: pos.z,
+        fx, fy, fz,
+        rx, ry, rz,
+        ux, uy, uz,
+        focal,
+        yaw: Math.atan2(fx, fz),
+        horizonY,
+      };
+    }
+
+    function toCamSpace(wx, wy, wz) {
+      const dx = wx - cam.px, dy = wy - cam.py, dz = wz - cam.pz;
+      return {
+        x: dx * cam.rx + dy * cam.ry + dz * cam.rz,
+        y: dx * cam.ux + dy * cam.uy + dz * cam.uz,
+        z: dx * cam.fx + dy * cam.fy + dz * cam.fz,
+      };
+    }
+
+    function projectCam(c) {
+      const inv = cam.focal / c.z;
+      return {
+        sx: cw * 0.5 + c.x * inv,
+        sy: ch * 0.5 - c.y * inv,
+        scale: inv,
+        z: c.z,
+      };
+    }
+
+    function projectWorld(wx, wy, wz) {
+      const c = toCamSpace(wx, wy, wz);
+      if (c.z <= 1.2) return null;
+      return projectCam(c);
+    }
+
+    // Clip a 3D polygon in camera space against near plane z = nearZ
+    function clipPolyNear(pts, nearZ = 2.0) {
+      const out = [];
+      const n = pts.length;
+      for (let i = 0; i < n; i++) {
+        const a = pts[i];
+        const b = pts[(i + 1) % n];
+        const aIn = a.z >= nearZ;
+        const bIn = b.z >= nearZ;
+        if (aIn && bIn) {
+          out.push(b);
+        } else if (aIn && !bIn) {
+          const t = (nearZ - a.z) / (b.z - a.z);
+          out.push({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t, z: nearZ });
+        } else if (!aIn && bIn) {
+          const t = (nearZ - a.z) / (b.z - a.z);
+          out.push({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t, z: nearZ });
+          out.push(b);
+        }
+      }
+      return out;
+    }
+
+    function drawWorldPoly(worldPts, fillStyle, strokeStyle = null, lineWidth = 1) {
+      const camPts = worldPts.map(p => toCamSpace(p[0], p[1], p[2]));
+      const clipped = clipPolyNear(camPts, 2.0);
+      if (clipped.length < 3) return false;
+      ctx.beginPath();
+      for (let i = 0; i < clipped.length; i++) {
+        const pr = projectCam(clipped[i]);
+        if (i === 0) ctx.moveTo(pr.sx, pr.sy);
+        else ctx.lineTo(pr.sx, pr.sy);
+      }
+      ctx.closePath();
+      if (fillStyle) {
+        ctx.fillStyle = fillStyle;
+        ctx.fill();
+      }
+      if (strokeStyle) {
+        ctx.strokeStyle = strokeStyle;
+        ctx.lineWidth = lineWidth;
+        ctx.stroke();
+      }
+      return true;
+    }
+
+    function drawWorldLine(p1, p2, strokeStyle, worldWidth) {
+      const c1 = toCamSpace(p1[0], p1[1], p1[2]);
+      const c2 = toCamSpace(p2[0], p2[1], p2[2]);
+      const nearZ = 2.0;
+      if (c1.z < nearZ && c2.z < nearZ) return;
+      let a = c1, b = c2;
+      if (a.z < nearZ) {
+        const t = (nearZ - a.z) / (b.z - a.z);
+        a = { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t, z: nearZ };
+      } else if (b.z < nearZ) {
+        const t = (nearZ - a.z) / (b.z - a.z);
+        b = { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t, z: nearZ };
+      }
+      const pa = projectCam(a), pb = projectCam(b);
+      ctx.strokeStyle = strokeStyle;
+      ctx.lineWidth = Math.max(0.8, Math.min(8, worldWidth * ((pa.scale + pb.scale) * 0.5)));
+      ctx.beginPath();
+      ctx.moveTo(pa.sx, pa.sy);
+      ctx.lineTo(pb.sx, pb.sy);
+      ctx.stroke();
+    }
+
+    // ---------------------------------------------------------
+    // PRECOMPUTED STADIUM SCENERY (TREES, FLOODLIGHTS, CLOUDS)
+    // ---------------------------------------------------------
+    const CLOUDS = Array.from({ length: 14 }, (_, i) => ({
+      angle: (i / 14) * Math.PI * 2 + (i % 3) * 0.14,
+      elev: 0.14 + (i % 4) * 0.11,
+      w: 90 + (i * 37) % 110,
+      h: 22 + (i * 19) % 24,
+      alpha: 0.45 + (i % 3) * 0.16,
+    }));
+
+    const TREES = [];
+    // Outer trees along Turn 1, Backstretch, Turn 2 (leave Home Stretch clear for Grandstand)
+    for (let m = 520; m < 2260; m += 34) {
+      const f = getTrackFrame(m, 5.5);
+      const distOut = 16 + ((m * 13) % 22);
+      TREES.push({
+        x: f.x + f.nx * distOut,
+        z: f.z + f.nz * distOut,
+        h: 13 + ((m * 7) % 10),
+        r: 6.5 + ((m * 5) % 4),
+        hue: (m * 17) % 3,
+      });
+      if (m % 68 === 0) {
+        TREES.push({
+          x: f.x + f.nx * (distOut + 18),
+          z: f.z + f.nz * (distOut + 18),
+          h: 17 + ((m * 11) % 12),
+          r: 8 + ((m * 3) % 4),
+          hue: (m * 23) % 3,
+        });
+      }
+    }
+    // Ornamental infield trees & hedges near the inner pond
+    for (let i = 0; i < 16; i++) {
+      const a = (i / 16) * Math.PI * 2;
+      TREES.push({
+        x: Math.cos(a) * 240,
+        z: Math.sin(a) * 82,
+        h: 9 + (i % 4) * 2.5,
+        r: 4.5 + (i % 3) * 1.5,
+        hue: i % 3,
+      });
+    }
+
+    const LIGHT_TOWERS = [];
+    for (let m = 120; m < 2400; m += 400) {
+      const f = getTrackFrame(m, 5.5);
+      LIGHT_TOWERS.push({
+        x: f.x + f.nx * 24,
+        z: f.z + f.nz * 24,
+        nx: f.nx, nz: f.nz,
+      });
+    }
+
+    // ---------------------------------------------------------
+    // ANATOMICAL HIGH-DETAIL THOROUGHBRED HORSE & JOCKEY SPRITE
+    // ---------------------------------------------------------
+    const HORSE_COATS = {
+      1: { body: '#9a3b18', mid: '#7d2d10', dark: '#4a1707', hi: '#d96b38', mane: '#230e06', socks: '#f8fafc', blaze: true,  dapple: false, pattern: 'sash' },
+      2: { body: '#e2e8f0', mid: '#cbd5e1', dark: '#64748b', hi: '#ffffff', mane: '#94a3b8', socks: '#94a3b8', blaze: false, dapple: true,  pattern: 'hoops' },
+      3: { body: '#633318', mid: '#4b240f', dark: '#291106', hi: '#9c5830', mane: '#120804', socks: '#1c100a', blaze: false, dapple: false, pattern: 'stripe' },
+      4: { body: '#cc8d32', mid: '#a86e1e', dark: '#6b420c', hi: '#f6c873', mane: '#fef3c7', socks: '#fef9c3', blaze: true,  dapple: false, pattern: 'chevron' },
+      5: { body: '#752c1b', mid: '#591e11', dark: '#330e07', hi: '#b04e36', mane: '#1a0905', socks: '#f1f5f9', blaze: false, dapple: false, pattern: 'sleeves' },
+      6: { body: '#27272a', mid: '#18181b', dark: '#09090b', hi: '#63636e', mane: '#09090b', socks: '#27272a', blaze: false, dapple: false, pattern: 'quarters' },
+    };
+
+    // Helper: draw a tapered, muscle-sculpted limb segment (filled polygon, not a flat stick)
+    function drawTaperedSegment(ctx, x1, y1, x2, y2, r1, r2, fill) {
+      const dx = x2 - x1, dy = y2 - y1;
+      const len = Math.hypot(dx, dy) || 1;
+      const nx = -dy / len, ny = dx / len;
+      ctx.fillStyle = fill;
+      ctx.beginPath();
+      ctx.moveTo(x1 + nx * r1, y1 + ny * r1);
+      ctx.lineTo(x2 + nx * r2, y2 + ny * r2);
+      ctx.arc(x2, y2, r2, Math.atan2(ny, nx), Math.atan2(-ny, -nx), false);
+      ctx.lineTo(x1 - nx * r1, y1 - ny * r1);
+      ctx.arc(x1, y1, r1, Math.atan2(-ny, -nx), Math.atan2(ny, nx), false);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    function drawArticulatedHorse(ctx, sx, sy, horse, scale, running, facingScaleX = 1) {
+      const coat = HORSE_COATS[horse.id] || HORSE_COATS[1];
+      const tIdle = performance.now() * 0.0024 + horse.id * 1.37;
+      ctx.save();
+      ctx.translate(sx, sy);
+      ctx.scale(scale * facingScaleX, scale);
+
+      // 1. Grounded soft multi-layer contact shadow
+      const shPulse = running ? 1 + Math.sin(horse.stride * 2) * 0.08 : 1;
+      const shGrad = ctx.createRadialGradient(-1, 1.5, 4, -1, 1.5, 30 * shPulse);
+      shGrad.addColorStop(0, 'rgba(4, 16, 10, 0.52)');
+      shGrad.addColorStop(0.65, 'rgba(4, 16, 10, 0.24)');
+      shGrad.addColorStop(1, 'rgba(4, 16, 10, 0)');
+      ctx.fillStyle = shGrad;
+      ctx.beginPath();
+      ctx.ellipse(-1, 1.5, 31 * shPulse, 6.2, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 4-beat thoroughbred gallop phase & realistic body dynamics
+      const ph = running ? horse.stride : 0;
+      const speedNorm = running ? Math.min(1, horse.speed / 135) : 0;
+      const bodyBob = running
+        ? Math.sin(ph * 2 - 0.6) * 2.8 * speedNorm
+        : Math.sin(tIdle) * 0.45;
+      const bodyPitch = running
+        ? Math.cos(ph - 0.2) * 0.085 * speedNorm
+        : Math.sin(tIdle * 0.7) * 0.012;
+
+      ctx.translate(0, -21 + bodyBob);
+      ctx.rotate(bodyPitch);
+
+      // Helper: anatomically sculpted 3-joint equine leg (thigh/forearm -> knee/hock -> cannon -> fetlock/pastern -> hoof)
+      function drawEquineLeg(hipX, hipY, phaseOff, isFront, isFar) {
+        let a1, kneeFlex, pasternAng;
+        if (running) {
+          const s = Math.sin(ph + phaseOff);
+          const c = Math.cos(ph + phaseOff);
+          if (isFront) {
+            a1 = s * 0.78 + 0.16;
+            kneeFlex = Math.max(0, -c) * 1.15 + 0.08;
+            pasternAng = a1 - kneeFlex - 0.28 + Math.max(0, c) * 0.45;
+          } else {
+            a1 = s * 0.72 - 0.22;
+            kneeFlex = Math.max(0, c) * 0.85 + 0.14;
+            pasternAng = a1 + kneeFlex * 0.75 + 0.22;
+          }
+        } else {
+          // Natural alert standing stance in the starting gate
+          const shift = Math.sin(tIdle * 0.8 + phaseOff) * 0.03;
+          a1 = isFront ? (isFar ? 0.10 : -0.04) + shift : (isFar ? -0.14 : 0.04) + shift;
+          kneeFlex = isFront ? 0.04 : 0.18;
+          pasternAng = isFront ? a1 + 0.25 : a1 + 0.18;
+        }
+
+        const L1 = isFront ? 10.2 : 11.4; // forearm / gaskin
+        const L2 = isFront ? 9.4 : 9.8;   // cannon
+        const L3 = 3.2;                   // pastern
+
+        const a2 = isFront ? (a1 - kneeFlex) : (a1 + kneeFlex);
+        const kx = hipX + Math.sin(a1) * L1;
+        const ky = hipY + Math.cos(a1) * L1;
+        const fx = kx + Math.sin(a2) * L2;
+        const fy = ky + Math.cos(a2) * L2;
+        const hx = fx + Math.sin(pasternAng) * L3;
+        const hy = fy + Math.cos(pasternAng) * L3;
+
+        const upperCol = isFar ? coat.dark : coat.mid;
+        const cannonCol = isFar ? coat.dark : coat.body;
+        const sockCol = isFar ? coat.dark : coat.socks;
+
+        // Upper muscular leg (broad at shoulder/hip, tapering into knee/hock)
+        drawTaperedSegment(ctx, hipX, hipY, kx, ky, isFront ? 3.5 : 4.8, isFront ? 1.85 : 2.1, upperCol);
+        // Sculpted knee/hock joint
+        ctx.fillStyle = upperCol;
+        ctx.beginPath();
+        ctx.arc(kx, ky, isFront ? 1.9 : 2.15, 0, Math.PI * 2);
+        ctx.fill();
+        // Slender cannon bone
+        drawTaperedSegment(ctx, kx, ky, fx, fy, 1.55, 1.15, cannonCol);
+        // Fetlock & Pastern (with white sock highlight on near legs)
+        drawTaperedSegment(ctx, fx, fy, hx, hy, 1.35, 1.15, sockCol);
+        // Sculpted angled hoof
+        ctx.fillStyle = '#111827';
+        ctx.beginPath();
+        ctx.moveTo(hx - 1.3, hy - 0.6);
+        ctx.lineTo(hx + 2.3, hy - 0.4);
+        ctx.lineTo(hx + 2.7, hy + 1.5);
+        ctx.lineTo(hx - 1.5, hy + 1.5);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      // 2. FAR-SIDE LEGS (behind torso, deeper shadow)
+      drawEquineLeg(-15.5, 2.5, Math.PI * 0.32, false, true);
+      drawEquineLeg(13.5, 2.8, Math.PI * 1.12, true, true);
+
+      // 3. MULTI-STRAND STREAMING TAIL
+      const tailLift = running ? -3.5 * speedNorm : 3.0;
+      const tailWave = running ? Math.sin(ph * 1.6) * 4.5 : Math.sin(tIdle * 1.4) * 1.5;
+      ctx.lineCap = 'round';
+      [
+        { w: 4.0, dy: 0, col: coat.mane, len: 1.0 },
+        { w: 2.5, dy: 1.4, col: coat.dark, len: 0.92 },
+        { w: 1.5, dy: -1.1, col: coat.hi, len: 0.78 },
+      ].forEach(st => {
+        ctx.strokeStyle = st.col;
+        ctx.lineWidth = st.w;
+        ctx.beginPath();
+        ctx.moveTo(-21, -2.5 + st.dy * 0.3);
+        ctx.bezierCurveTo(
+          -28, -4.5 + tailLift * 0.4 + tailWave * 0.35 + st.dy,
+          -34 * st.len, -1 + tailLift + tailWave * 0.85 + st.dy,
+          -40 * st.len, 4.5 + tailLift * 0.6 + tailWave * 0.6 + st.dy
+        );
+        ctx.stroke();
+      });
+
+      // 4. SCULPTED THOROUGHBRED TORSO (croup, back, withers, deep chest, tucked flank)
+      const torsoGrad = ctx.createLinearGradient(-4, -12, 4, 11);
+      torsoGrad.addColorStop(0, coat.hi);
+      torsoGrad.addColorStop(0.32, coat.body);
+      torsoGrad.addColorStop(0.75, coat.mid);
+      torsoGrad.addColorStop(1, coat.dark);
+
+      ctx.fillStyle = torsoGrad;
+      ctx.beginPath();
+      // Start at muscular croup (hindquarters)
+      ctx.moveTo(-21.5, -1.5);
+      ctx.bezierCurveTo(-22.5, -8.8, -14.5, -11.2, -6.5, -9.2); // rounded croup -> loin
+      ctx.bezierCurveTo(-1.0, -8.4, 4.5, -9.8, 9.5, -10.8);      // saddle back -> high withers
+      ctx.bezierCurveTo(15.5, -10.5, 20.5, -5.8, 21.0, 0.5);     // muscular shoulder -> point of chest
+      ctx.bezierCurveTo(20.5, 6.8, 13.5, 9.4, 5.5, 8.6);         // deep brisket/girth
+      ctx.bezierCurveTo(-2.5, 8.2, -9.0, 6.2, -14.5, 7.6);       // tucked athletic flank -> stifle
+      ctx.bezierCurveTo(-19.5, 8.2, -22.0, 4.2, -21.5, -1.5);    // thigh contour
+      ctx.closePath();
+      ctx.fill();
+
+      // Subtle muscular specular sheen on hindquarters & shoulder
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.14)';
+      ctx.beginPath();
+      ctx.ellipse(-13.5, -5.2, 6.5, 2.8, -0.2, 0, Math.PI * 2);
+      ctx.ellipse(12.5, -4.0, 5.5, 2.5, 0.3, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Dapple-gray spots for Horse #2
+      if (coat.dapple) {
+        ctx.fillStyle = 'rgba(100, 116, 139, 0.24)';
+        [[-14, -2, 2.4], [-10, 2, 2.0], [-16, 3, 1.8], [-5, 1, 2.2], [9, 2, 2.1]].forEach(([dx, dy, dr]) => {
+          ctx.beginPath();
+          ctx.arc(dx, dy, dr, 0, Math.PI * 2);
+          ctx.fill();
+        });
+      }
+
+      // 5. ARCHED MUSCULAR NECK, REFINED HEAD, EARS, EYE & BRIDLE
+      const headPumpX = running ? Math.sin(ph - 0.55) * 3.0 * speedNorm : Math.sin(tIdle * 0.9) * 0.8;
+      const headPumpY = running ? Math.cos(ph - 0.55) * 1.4 * speedNorm : Math.cos(tIdle * 0.9) * 0.6;
+      const hx0 = 27.5 + headPumpX;
+      const hy0 = -17.5 + headPumpY;
+
+      const neckGrad = ctx.createLinearGradient(12, -18, 22, 4);
+      neckGrad.addColorStop(0, coat.hi);
+      neckGrad.addColorStop(0.5, coat.body);
+      neckGrad.addColorStop(1, coat.dark);
+      ctx.fillStyle = neckGrad;
+      ctx.beginPath();
+      ctx.moveTo(9.0, -10.5);                                // withers
+      ctx.quadraticCurveTo(18.5, -16.5, hx0, hy0);           // arched crest to poll
+      ctx.lineTo(hx0 + 3.2, hy0 + 1.2);                      // forehead
+      ctx.lineTo(hx0 + 10.6, hy0 + 6.4);                     // straight nasal bridge -> muzzle
+      ctx.quadraticCurveTo(hx0 + 11.0, hy0 + 8.8, hx0 + 8.4, hy0 + 9.6); // soft muzzle/lip
+      ctx.lineTo(hx0 + 3.0, hy0 + 7.2);                      // lower jaw
+      ctx.quadraticCurveTo(hx0 + 0.5, hy0 + 8.6, hx0 - 1.2, hy0 + 6.2);  // sculpted jowl/cheek
+      ctx.quadraticCurveTo(22.5, -2.5, 18.0, 4.8);           // throatlatch -> chest
+      ctx.closePath();
+      ctx.fill();
+
+      // Alert sculpted ears (far + near)
+      ctx.fillStyle = coat.dark;
+      ctx.beginPath();
+      ctx.moveTo(hx0 - 0.6, hy0 + 0.2);
+      ctx.lineTo(hx0 + 1.0, hy0 - 5.2);
+      ctx.lineTo(hx0 + 2.4, hy0 + 0.2);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = coat.body;
+      ctx.beginPath();
+      ctx.moveTo(hx0 + 0.4, hy0 + 0.6);
+      ctx.lineTo(hx0 + 2.4, hy0 - 4.6);
+      ctx.lineTo(hx0 + 3.4, hy0 + 1.0);
+      ctx.closePath();
+      ctx.fill();
+
+      // White facial blaze on chestnuts/palomino
+      if (coat.blaze) {
+        ctx.strokeStyle = 'rgba(248, 250, 252, 0.92)';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(hx0 + 3.5, hy0 + 1.8);
+        ctx.lineTo(hx0 + 9.6, hy0 + 6.3);
+        ctx.stroke();
+      }
+
+      // Expressive dark eye + glint + nostril
+      ctx.fillStyle = '#09090b';
+      ctx.beginPath();
+      ctx.arc(hx0 + 3.4, hy0 + 3.1, 1.15, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(hx0 + 3.7, hy0 + 2.8, 0.35, 0, Math.PI * 2);
+      ctx.fill();
+      // Nostril
+      ctx.fillStyle = '#18181b';
+      ctx.beginPath();
+      ctx.ellipse(hx0 + 9.2, hy0 + 7.2, 0.85, 0.55, 0.3, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Colored racing blinkers / cheek shadow-roll matching horse silk
+      ctx.fillStyle = horse.color;
+      ctx.beginPath();
+      ctx.ellipse(hx0 + 2.0, hy0 + 3.0, 1.4, 2.0, 0.4, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Flowing layered mane along neck crest
+      ctx.strokeStyle = coat.mane;
+      ctx.lineWidth = 2.8;
+      ctx.beginPath();
+      ctx.moveTo(10.5, -10.8);
+      ctx.quadraticCurveTo(18.5, -16.8 + Math.sin(ph) * 1.1, hx0 - 0.5, hy0 - 0.4);
+      ctx.stroke();
+
+      // Leather racing bridle (crownpiece, cheekpiece, noseband & metallic bit ring)
+      ctx.strokeStyle = '#1e130c';
+      ctx.lineWidth = 0.95;
+      ctx.beginPath();
+      ctx.moveTo(hx0 + 1.0, hy0 + 0.5);
+      ctx.lineTo(hx0 + 6.8, hy0 + 7.4);
+      ctx.moveTo(hx0 + 6.4, hy0 + 4.4);
+      ctx.lineTo(hx0 + 5.2, hy0 + 7.6);
+      ctx.stroke();
+      // Bit ring
+      ctx.strokeStyle = '#e2e8f0';
+      ctx.lineWidth = 0.9;
+      ctx.beginPath();
+      ctx.arc(hx0 + 7.2, hy0 + 7.7, 1.1, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // 6. NEAR-SIDE LEGS (in front of torso)
+      drawEquineLeg(-13.2, 3.2, 0, false, false);
+      drawEquineLeg(14.8, 3.2, Math.PI * 0.80, true, false);
+
+      // 7. RACING TACK: WHITE GIRTH, QUILTED NUMBERED SADDLECLOTH & LEATHER SADDLE
+      // Elastic racing girth around barrel
+      ctx.strokeStyle = '#f8fafc';
+      ctx.lineWidth = 2.3;
+      ctx.beginPath();
+      ctx.moveTo(3.5, -8.5);
+      ctx.quadraticCurveTo(5.2, 0, 3.8, 8.6);
+      ctx.stroke();
+
+      // Contoured numbered saddlecloth
+      ctx.fillStyle = horse.color;
+      ctx.beginPath();
+      ctx.roundRect(-8.8, -9.6, 16.5, 11.8, 2.2);
+      ctx.fill();
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 1.1;
+      ctx.stroke();
+
+      // Crisp number badge (always upright & readable)
+      ctx.save();
+      if (facingScaleX < 0) ctx.scale(-1, 1);
+      ctx.fillStyle = (horse.id === 2 || horse.id === 4) ? '#0f172a' : '#ffffff';
+      ctx.font = '900 9.5px JetBrains Mono, monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(String(horse.id), -0.5 * facingScaleX, -3.6);
+      ctx.restore();
+
+      // Dark leather racing saddle shell
+      ctx.fillStyle = '#1c120c';
+      ctx.beginPath();
+      ctx.ellipse(0.5, -9.8, 7.2, 2.4, -0.1, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 8. REALISTIC AERODYNAMIC RACING JOCKEY (MONKEY CROUCH)
+      // Real jockeys keep their torso level & steady on springy bent legs while hands pump with the horse!
+      const jBounce = running ? Math.sin(ph * 2 - 0.8) * 0.9 * speedNorm : 0;
+      const handPump = running ? Math.sin(ph - 0.55) * 2.2 * speedNorm : 0;
+      const jx = 1.5;
+      const jy = -13.5 + jBounce;
+
+      // Stirrup leather & iron
+      const footX = jx + 2.8, footY = jy + 7.2;
+      ctx.strokeStyle = '#291a10';
+      ctx.lineWidth = 1.0;
+      ctx.beginPath();
+      ctx.moveTo(jx + 1.5, jy + 2.2);
+      ctx.lineTo(footX, footY);
+      ctx.stroke();
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 1.1;
+      ctx.beginPath();
+      ctx.arc(footX, footY + 0.6, 1.5, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Sculpted jockey thigh (white breeches) & bent knee tucked high
+      const seatX = jx - 6.8, seatY = jy - 0.2;
+      const kneeX = jx + 4.8, kneeY = jy + 1.8;
+      drawTaperedSegment(ctx, seatX, seatY, kneeX, kneeY, 3.2, 2.3, '#f8fafc');
+      // Tall glossy black racing boot (knee -> heel down in stirrup)
+      drawTaperedSegment(ctx, kneeX, kneeY, footX - 0.6, footY, 2.1, 1.5, '#0f172a');
+      // Boot foot/toe
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath();
+      ctx.ellipse(footX + 1.4, footY + 0.3, 2.4, 1.1, 0.1, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Sculpted aerodynamic jockey torso (silk jersey with sunlit back highlight)
+      const shX = jx + 7.5, shY = jy - 4.8;
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(seatX - 1.5, seatY - 1.2);
+      ctx.bezierCurveTo(seatX + 1.5, seatY - 6.8, shX - 3.5, shY - 4.8, shX + 1.8, shY - 1.5);
+      ctx.bezierCurveTo(shX + 3.0, shY + 1.5, jx + 2.0, jy + 1.5, seatX - 0.5, seatY + 1.4);
+      ctx.closePath();
+      ctx.fillStyle = horse.color;
+      ctx.fill();
+
+      // Authentic jockey silk pattern clipped to torso
+      ctx.clip();
+      ctx.fillStyle = horse.silk;
+      if (coat.pattern === 'sash') {
+        ctx.strokeStyle = horse.silk;
+        ctx.lineWidth = 2.6;
+        ctx.beginPath(); ctx.moveTo(seatX, seatY + 2); ctx.lineTo(shX + 2, shY - 4); ctx.stroke();
+      } else if (coat.pattern === 'hoops') {
+        ctx.fillRect(jx - 5, jy - 8, 3.2, 12);
+        ctx.fillRect(jx + 1.5, jy - 8, 3.2, 12);
+      } else if (coat.pattern === 'stripe') {
+        ctx.fillRect(jx - 8, jy - 4.5, 19, 2.6);
+      } else if (coat.pattern === 'chevron') {
+        ctx.beginPath(); ctx.moveTo(jx - 3, jy - 6); ctx.lineTo(jx + 3, jy - 2); ctx.lineTo(jx - 3, jy + 2); ctx.fill();
+      } else if (coat.pattern === 'quarters') {
+        ctx.fillRect(jx - 8, jy - 8, 9, 5);
+        ctx.fillRect(jx + 1, jy - 3, 9, 5);
+      }
+      // Subtle top-back sunlight sheen
+      ctx.fillStyle = 'rgba(255,255,255,0.18)';
+      ctx.fillRect(jx - 8, jy - 8, 18, 2.6);
+      ctx.restore();
+
+      // Jockey arm (bent elbow reaching forward to grip reins)
+      const elbX = shX - 1.2, elbY = shY + 3.4;
+      const handX = shX + 6.5 + handPump, handY = shY + 2.6;
+      const sleeveCol = coat.pattern === 'sleeves' ? horse.silk : horse.color;
+      drawTaperedSegment(ctx, shX, shY + 0.5, elbX, elbY, 2.0, 1.55, sleeveCol);
+      drawTaperedSegment(ctx, elbX, elbY, handX, handY, 1.55, 1.2, sleeveCol);
+      // Gloved hand
+      ctx.fillStyle = '#f8fafc';
+      ctx.beginPath();
+      ctx.arc(handX, handY, 1.35, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Taut leather reins connecting horse bit ring directly to jockey's hand!
+      ctx.strokeStyle = 'rgba(28, 18, 12, 0.85)';
+      ctx.lineWidth = 0.95;
+      ctx.beginPath();
+      ctx.moveTo(hx0 + 7.2, hy0 + 7.7);
+      ctx.quadraticCurveTo((hx0 + 7.2 + handX) * 0.5, (hy0 + 7.7 + handY) * 0.5 + 1.2, handX, handY);
+      ctx.stroke();
+
+      // Jockey face profile, clear racing goggles & rounded silk-covered helmet
+      const headX = shX + 4.4, headY = shY - 1.8;
+      // Face / chin
+      ctx.fillStyle = '#f3c6a5';
+      ctx.beginPath();
+      ctx.arc(headX + 0.8, headY + 0.9, 2.5, 0, Math.PI * 2);
+      ctx.fill();
+      // Helmet shell
+      ctx.fillStyle = horse.color;
+      ctx.beginPath();
+      ctx.arc(headX, headY - 0.3, 3.3, Math.PI * 0.88, Math.PI * 2.12);
+      ctx.closePath();
+      ctx.fill();
+      // Helmet silk accent band
+      ctx.strokeStyle = horse.silk;
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.arc(headX, headY - 0.3, 2.7, Math.PI * 1.15, Math.PI * 1.85);
+      ctx.stroke();
+      // Helmet visor peak
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath();
+      ctx.moveTo(headX + 2.4, headY - 0.8);
+      ctx.lineTo(headX + 5.6, headY - 0.2);
+      ctx.lineTo(headX + 2.6, headY + 0.5);
+      ctx.closePath();
+      ctx.fill();
+      // Tinted racing goggles with glass glint
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath();
+      ctx.roundRect(headX + 1.6, headY + 0.1, 2.4, 1.4, 0.5);
+      ctx.fill();
+      ctx.fillStyle = '#38bdf8';
+      ctx.fillRect(headX + 2.0, headY + 0.3, 1.3, 0.7);
+
+      ctx.restore();
+    }
+
+    // ---------------------------------------------------------
+    // RACE PHYSICS & 3D CAMERA TRACKING UPDATE
+    // ---------------------------------------------------------
+    function updateRace(dt) {
+      if (state.finishFlash > 0) state.finishFlash = Math.max(0, state.finishFlash - dt * 2.4);
+      if (state.phase !== 'RACING') return;
+      const stepDt = dt * state.speedMult;
+      state.raceTime += stepDt;
+      state.gateOpen = Math.min(1, state.gateOpen + stepDt * 3.8);
+
+      let leadHorse = state.horses[0];
+      let sumM = 0;
+      state.horses.forEach((h, idx) => {
+        if (h.finished) {
+          h.x += h.speed * stepDt * 0.35;
+          h.speed *= Math.pow(0.18, stepDt);
+          h.stride += h.speed * stepDt * 0.14;
+          if (h.x > leadHorse.x) leadHorse = h;
+          sumM += h.x;
+          return;
+        }
+        const prog = h.x / state.trackLength;
+        let phaseStat = prog < 0.28 ? h.starter : prog < 0.72 ? h.sprinter : h.finisher;
+        let surge = (prog > h.surgePoint && prog < h.surgePoint + 0.18) ? 20 : 0;
+        const targetSpeed = (108 + phaseStat * 8.2 + surge) * h.raceLuck + (Math.random() - 0.5) * 24;
+        h.speed += (targetSpeed - h.speed) * Math.min(1, stepDt * 3.2);
+        h.x += h.speed * stepDt;
+        h.stride += h.speed * stepDt * 0.15;
+        if (h.x > leadHorse.x) leadHorse = h;
+        sumM += h.x;
+
+        // Spawn 3D turf clods / dirt dust behind hooves
+        if (h.speed > 25 && Math.random() < 0.32) {
+          const fr = getTrackFrame(h.x, idx);
+          spawnDust3D(fr.x - fr.tx * 2.2, 0, fr.z - fr.tz * 2.2, fr.tx, fr.tz);
+        }
+
+        if (h.x >= state.trackLength) {
+          h.finished = true;
+          h.finishTime = state.raceTime - (h.x - state.trackLength) / Math.max(h.speed, 1);
+          if (state.finishedOrder.length === 0) state.finishFlash = 0.85;
+          state.finishedOrder.push(h);
+        }
+      });
+
+      // Rhythmic hoof sound
+      if (state.raceTime - state.lastHoofTime > 0.125 / Math.sqrt(state.speedMult)) {
+        state.lastHoofTime = state.raceTime;
+        sfx.hoof();
+      }
+
+      if (Math.floor(state.raceTime * 10) % 2 === 0) updateLiveOrder();
+      if (state.finishedOrder.length === state.horses.length) finishRace();
+    }
+
+    // ---------------------------------------------------------
+    // MAIN 3D STADIUM RENDERER
+    // ---------------------------------------------------------
+    function renderCanvas(dt) {
+      // 1. Compute smooth 3D Camera Position & Target
+      let leadX = 0, avgX = 0;
+      if (state.horses.length > 0) {
+        leadX = Math.max(...state.horses.map(h => h.x));
+        avgX = state.horses.reduce((s, h) => s + h.x, 0) / state.horses.length;
+      }
+      const focusM = state.phase === 'BETTING' ? 6 : (leadX * 0.72 + avgX * 0.28);
+      const fp = getTrackFrame(focusM, 2.5);
+
+      let desiredPos, desiredLook, fov = 45;
+      if (state.camMode === 0) {
+        // TV BROADCAST CAMERA: cinematic low-elevated infield dolly framing sky, grandstand, rails & horses!
+        const finalZoom = (focusM > state.trackLength - 380 && state.phase === 'RACING') ? 0.86 : 1.0;
+        const distIn = 62 * finalZoom;
+        const camH = 12.8 * finalZoom;
+        desiredPos = {
+          x: fp.x - fp.nx * distIn + fp.tx * 14,
+          y: camH,
+          z: fp.z - fp.nz * distIn + fp.tz * 14,
+        };
+        desiredLook = {
+          x: fp.x + fp.tx * 14 + fp.nx * 4,
+          y: 6.4,
+          z: fp.z + fp.tz * 14 + fp.nz * 4,
+        };
+        fov = 42;
+      } else if (state.camMode === 1) {
+        // 3D CHASE CAMERA: behind & above the pack looking forward down the curving track
+        const bp = getTrackFrame(Math.max(-25, focusM - 42), 2.8);
+        const ap = getTrackFrame(focusM + 75, 2.5);
+        desiredPos = { x: bp.x - bp.nx * 8, y: 15.5, z: bp.z - bp.nz * 8 };
+        desiredLook = { x: ap.x, y: 2.5, z: ap.z };
+        fov = 52;
+      } else {
+        // HELICOPTER AERIAL CAMERA: sweeping elevated stadium overview
+        desiredPos = {
+          x: fp.x - fp.nx * 105 - fp.tx * 35,
+          y: 68,
+          z: fp.z - fp.nz * 105 - fp.tz * 35,
+        };
+        desiredLook = {
+          x: fp.x + fp.tx * 22,
+          y: 0,
+          z: fp.z + fp.tz * 22,
+        };
+        fov = 48;
+      }
+
+      if (state.phase === 'BETTING' || (state.camPos.x === 0 && state.camPos.z === 0)) {
+        state.camPos = { ...desiredPos };
+        state.camLook = { ...desiredLook };
+      } else {
+        const k = Math.min(1, dt * 6.5);
+        state.camPos.x += (desiredPos.x - state.camPos.x) * k;
+        state.camPos.y += (desiredPos.y - state.camPos.y) * k;
+        state.camPos.z += (desiredPos.z - state.camPos.z) * k;
+        state.camLook.x += (desiredLook.x - state.camLook.x) * k;
+        state.camLook.y += (desiredLook.y - state.camLook.y) * k;
+        state.camLook.z += (desiredLook.z - state.camLook.z) * k;
+      }
+
+      buildCamera(state.camPos, state.camLook, fov);
+      const horizY = Math.max(-40, Math.min(ch * 0.72, cam.horizonY));
+
+      // 2. GOLDEN-HOUR SKY, SUN, CLOUDS & PARALLAX MOUNTAINS
+      const skyGrad = ctx.createLinearGradient(0, 0, 0, Math.max(40, horizY + 25));
+      skyGrad.addColorStop(0, '#1d4ed8');
+      skyGrad.addColorStop(0.42, '#38bdf8');
+      skyGrad.addColorStop(0.78, '#bae6fd');
+      skyGrad.addColorStop(1, '#fef3c7');
+      ctx.fillStyle = skyGrad;
+      ctx.fillRect(0, 0, cw, Math.max(0, horizY + 30));
+
+      // Sun & warm atmospheric glow (anchored in world azimuth)
+      const sunAngleDiff = Math.atan2(Math.sin(0.85 - cam.yaw), Math.cos(0.85 - cam.yaw));
+      if (Math.abs(sunAngleDiff) < 1.3) {
+        const sunX = cw * 0.5 + (sunAngleDiff / 1.1) * cw * 0.65;
+        const sunY = horizY - ch * 0.22;
+        const sunHalo = ctx.createRadialGradient(sunX, sunY, 4, sunX, sunY, 95);
+        sunHalo.addColorStop(0, 'rgba(255, 251, 235, 0.95)');
+        sunHalo.addColorStop(0.22, 'rgba(254, 240, 138, 0.55)');
+        sunHalo.addColorStop(1, 'rgba(254, 240, 138, 0)');
+        ctx.fillStyle = sunHalo;
+        ctx.beginPath();
+        ctx.arc(sunX, sunY, 95, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Drifting soft layered clouds rotating with camera yaw
+      CLOUDS.forEach(cl => {
+        const diff = Math.atan2(Math.sin(cl.angle - cam.yaw), Math.cos(cl.angle - cam.yaw));
+        if (Math.abs(diff) > 1.35) return;
+        const cx = cw * 0.5 + (diff / 1.05) * cw * 0.65;
+        const cy = horizY - cl.elev * ch * 0.95;
+        ctx.fillStyle = `rgba(255, 255, 255, ${cl.alpha})`;
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, cl.w * 0.5, cl.h * 0.45, 0, 0, Math.PI * 2);
+        ctx.ellipse(cx - cl.w * 0.26, cy + 3, cl.w * 0.34, cl.h * 0.35, 0, 0, Math.PI * 2);
+        ctx.ellipse(cx + cl.w * 0.28, cy + 4, cl.w * 0.32, cl.h * 0.32, 0, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // Distant layered misty mountain ridge (parallax by cam.yaw)
+      const drawRidge = (offsetScale, amp, freq1, freq2, baseOff, color) => {
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.moveTo(0, horizY + 6);
+        for (let sx = 0; sx <= cw + 20; sx += 16) {
+          const ang = cam.yaw * offsetScale + (sx / cw - 0.5) * 1.4;
+          const h = Math.sin(ang * freq1) * amp + Math.cos(ang * freq2 + 1.2) * (amp * 0.55) + Math.sin(ang * 9.3) * (amp * 0.18);
+          ctx.lineTo(sx, horizY - baseOff - Math.max(0, h + amp * 0.7));
+        }
+        ctx.lineTo(cw, horizY + 6);
+        ctx.closePath();
+        ctx.fill();
+      };
+      drawRidge(1.0, 18, 3.0, 5.2, 4, '#64748b');
+      drawRidge(1.2, 12, 4.3, 7.1, 0, '#1e4d3b');
+
+      // 3. STADIUM GROUNDS BASE PLANE (Horizon -> Bottom)
+      const groundGrad = ctx.createLinearGradient(0, horizY, 0, ch);
+      groundGrad.addColorStop(0, '#1e5638');
+      groundGrad.addColorStop(0.28, '#174d31');
+      groundGrad.addColorStop(1, '#0f3622');
+      ctx.fillStyle = groundGrad;
+      ctx.fillRect(0, horizY, cw, ch - horizY);
+
+      // Subtle atmospheric horizon mist band
+      const mistGrad = ctx.createLinearGradient(0, horizY - 12, 0, horizY + 26);
+      mistGrad.addColorStop(0, 'rgba(254, 243, 199, 0.35)');
+      mistGrad.addColorStop(1, 'rgba(30, 86, 56, 0)');
+      ctx.fillStyle = mistGrad;
+      ctx.fillRect(0, horizY - 12, cw, 38);
+
+      // 4. INFIELD ORNAMENTAL LAKE & MANICURED LAWN PATCHES
+      // Draw infield lake as a 3D ellipse at center (0, 0, 0)
+      const lakePts = [];
+      for (let i = 0; i < 24; i++) {
+        const a = (i / 24) * Math.PI * 2;
+        lakePts.push([Math.cos(a) * 150, 0.05, Math.sin(a) * 52]);
+      }
+      drawWorldPoly(lakePts, '#0369a1', '#7dd3fc', 1.5);
+
+      // 5. 3D OVAL TRACK SURFACE (200 SEGMENTS WITH MOWED TURF / HARROWED DIRT STRIPES)
+      const SEGMENTS = 200;
+      const stepM = state.trackLength / SEGMENTS;
+      const isTurf = state.surface === 'turf';
+
+      // Collect visible track segments and sort far-to-near so curved overlaps are flawless
+      const trackSegs = [];
+      for (let i = 0; i < SEGMENTS; i++) {
+        const m0 = i * stepM;
+        const m1 = (i + 1) * stepM;
+        const f0 = getTrackFrame(m0, 2.5);
+        const cMid = toCamSpace(f0.x, 0, f0.z);
+        if (cMid.z < -30 || cMid.z > 680) continue;
+        trackSegs.push({ i, m0, m1, z: cMid.z });
+      }
+      trackSegs.sort((a, b) => b.z - a.z);
+
+      trackSegs.forEach(({ i, m0, m1, z }) => {
+        const in0 = getTrackFrame(m0, -0.5);
+        const in1 = getTrackFrame(m1, -0.5);
+        const out0 = getTrackFrame(m0, TRACK.lanes - 0.5);
+        const out1 = getTrackFrame(m1, TRACK.lanes - 0.5);
+
+        // Soft outer & inner track shoulder apron
+        const shIn0 = getTrackFrame(m0, -1.15);
+        const shIn1 = getTrackFrame(m1, -1.15);
+        drawWorldPoly([[shIn0.x, 0.02, shIn0.z], [shIn1.x, 0.02, shIn1.z], [in1.x, 0.02, in1.z], [in0.x, 0.02, in0.z]], '#14532d');
+
+        // Main track base band (alternating mowed turf stripes or groomed dirt rakes)
+        const even = i % 2 === 0;
+        const baseCol = isTurf
+          ? (even ? '#218c48' : '#1b7a3d')
+          : (even ? '#b8895a' : '#a87b4e');
+        drawWorldPoly(
+          [[in0.x, 0.05, in0.z], [in1.x, 0.05, in1.z], [out1.x, 0.05, out1.z], [out0.x, 0.05, out0.z]],
+          baseCol
+        );
+
+        // Subtle longitudinal lane-wear shading when reasonably close to camera
+        if (z < 260) {
+          for (let ln = 0; ln < TRACK.lanes; ln += 2) {
+            const la0 = getTrackFrame(m0, ln - 0.5);
+            const la1 = getTrackFrame(m1, ln - 0.5);
+            const lb0 = getTrackFrame(m0, ln + 0.5);
+            const lb1 = getTrackFrame(m1, ln + 0.5);
+            const tint = isTurf ? 'rgba(255,255,255,0.045)' : 'rgba(65,35,12,0.065)';
+            drawWorldPoly([[la0.x, 0.06, la0.z], [la1.x, 0.06, la1.z], [lb1.x, 0.06, lb1.z], [lb0.x, 0.06, lb0.z]], tint);
+          }
+          // Inner & outer rail shadow strips on the track surface
+          const rSh0 = getTrackFrame(m0, -0.25);
+          const rSh1 = getTrackFrame(m1, -0.25);
+          drawWorldPoly([[in0.x, 0.07, in0.z], [in1.x, 0.07, in1.z], [rSh1.x, 0.07, rSh1.z], [rSh0.x, 0.07, rSh0.z]], 'rgba(0,0,0,0.18)');
+          const oSh0 = getTrackFrame(m0, TRACK.lanes - 0.72);
+          const oSh1 = getTrackFrame(m1, TRACK.lanes - 0.72);
+          drawWorldPoly([[oSh0.x, 0.07, oSh0.z], [oSh1.x, 0.07, oSh1.z], [out1.x, 0.07, out1.z], [out0.x, 0.07, out0.z]], 'rgba(0,0,0,0.12)');
+        }
+      });
+
+      // Composite subtle organic grass/dirt grain across the ground/track area so surfaces never look flat
+      if (grainPattern) {
+        ctx.save();
+        ctx.globalAlpha = isTurf ? 0.32 : 0.48;
+        ctx.fillStyle = grainPattern;
+        ctx.fillRect(0, horizY, cw, ch - horizY);
+        ctx.restore();
+      }
+
+      // 6. CHECKERED FINISH LINE ON TRACK SURFACE (at m = 0)
+      const fin0 = getTrackFrame(-2.5, -0.5);
+      const fin1 = getTrackFrame(2.5, -0.5);
+      const fout0 = getTrackFrame(-2.5, TRACK.lanes - 0.5);
+      const fout1 = getTrackFrame(2.5, TRACK.lanes - 0.5);
+      drawWorldPoly([[fin0.x, 0.09, fin0.z], [fin1.x, 0.09, fin1.z], [fout1.x, 0.09, fout1.z], [fout0.x, 0.09, fout0.z]], 'rgba(255,255,255,0.92)');
+      const red0 = getTrackFrame(-0.6, -0.5);
+      const red1 = getTrackFrame(0.6, -0.5);
+      const rout0 = getTrackFrame(-0.6, TRACK.lanes - 0.5);
+      const rout1 = getTrackFrame(0.6, TRACK.lanes - 0.5);
+      drawWorldPoly([[red0.x, 0.1, red0.z], [red1.x, 0.1, red1.z], [rout1.x, 0.1, rout1.z], [rout0.x, 0.1, rout0.z]], '#dc2626');
+
+      // 7. 3D MAIN GRANDSTAND ALONG HOME STRETCH (Z = -TRACK.outerR - 18)
+      const gsZ = -(TRACK.outerR + 18);
+      const gsX1 = -280, gsX2 = 280;
+      const gsMidC = toCamSpace(0, 12, gsZ);
+      if (gsMidC.z > 5 && gsMidC.z < 760) {
+        // Manicured dark-green hedge line in front of grandstand apron
+        drawWorldPoly([[gsX1 - 15, 0, gsZ + 5], [gsX2 + 15, 0, gsZ + 5], [gsX2 + 15, 2.2, gsZ + 4.5], [gsX1 - 15, 2.2, gsZ + 4.5]], '#14532d', '#166534', 1);
+
+        // Lower concrete facade & emerald/gold LED sponsor ribbon
+        drawWorldPoly([[gsX1, 0, gsZ], [gsX2, 0, gsZ], [gsX2, 5.2, gsZ], [gsX1, 5.2, gsZ]], '#1e293b', '#334155', 1);
+        drawWorldPoly([[gsX1 + 2, 3.2, gsZ + 0.25], [gsX2 - 2, 3.2, gsZ + 0.25], [gsX2 - 2, 5.2, gsZ + 0.25], [gsX1 + 2, 5.2, gsZ + 0.25]], '#064e3b', '#10b981', 1);
+
+        // Tiered concrete seating bowl (sloping upward & back)
+        drawWorldPoly([[gsX1, 5.2, gsZ], [gsX2, 5.2, gsZ], [gsX2, 16.5, gsZ - 22], [gsX1, 16.5, gsZ - 22]], '#273449');
+
+        // 6 Stepped concrete terrace lines + dense organic cheering crowd
+        const crowdCols = ['#ef4444', '#fbbf24', '#38bdf8', '#f8fafc', '#34d399', '#f472b6', '#fb923c', '#e2e8f0', '#a78bfa'];
+        for (let row = 0; row < 6; row++) {
+          const ry = 6.2 + row * 1.75;
+          const rz = gsZ - 1.5 - row * 3.4;
+          drawWorldLine([gsX1, ry - 0.5, rz + 0.4], [gsX2, ry - 0.5, rz + 0.4], 'rgba(15,23,42,0.45)', 0.45);
+          for (let cx = gsX1 + 8; cx < gsX2 - 8; cx += 5.2) {
+            const hash = Math.abs(Math.sin(cx * 12.9898 + row * 78.233) * 43758.5453);
+            if ((hash % 1) > 0.78) continue; // organic natural seat gaps
+            const jitterX = ((hash * 7) % 2.4) - 1.2;
+            const bounce = state.phase === 'RACING' ? Math.abs(Math.sin(state.raceTime * 7 + cx + row)) * 0.35 : 0;
+            const p = projectWorld(cx + jitterX, ry + bounce, rz);
+            if (!p || p.sx < -10 || p.sx > cw + 10) continue;
+            const w = Math.max(1.4, Math.min(4.2, 0.85 * p.scale));
+            // Shirt + tiny head silhouette
+            ctx.fillStyle = crowdCols[Math.floor(hash * 97) % crowdCols.length];
+            ctx.fillRect(p.sx - w * 0.5, p.sy - w * 0.4, w, w * 0.9);
+            ctx.fillStyle = '#fde68a';
+            ctx.beginPath();
+            ctx.arc(p.sx, p.sy - w * 0.65, w * 0.35, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        // Glass VIP Skybox & Press Booths (panoramic blue-tinted glass)
+        drawWorldPoly([[gsX1 + 6, 16.5, gsZ - 22], [gsX2 - 6, 16.5, gsZ - 22], [gsX2 - 6, 22.5, gsZ - 23], [gsX1 + 6, 22.5, gsZ - 23]], '#0f2942', '#38bdf8', 1);
+        for (let gx = gsX1 + 18; gx < gsX2 - 18; gx += 22) {
+          drawWorldLine([gx, 16.5, gsZ - 21.8], [gx, 22.5, gsZ - 22.8], 'rgba(186,230,253,0.35)', 0.35);
+        }
+
+        // Sculpted cantilevered white architectural stadium roof with underside shadow
+        drawWorldPoly([[gsX1 - 10, 24.5, gsZ + 5], [gsX2 + 10, 24.5, gsZ + 5], [gsX2 + 10, 23.0, gsZ - 26], [gsX1 - 10, 23.0, gsZ - 26]], '#f1f5f9', '#94a3b8', 1);
+        drawWorldPoly([[gsX1 - 10, 24.5, gsZ + 5], [gsX2 + 10, 24.5, gsZ + 5], [gsX2 + 10, 25.4, gsZ + 4.5], [gsX1 - 10, 25.4, gsZ + 4.5]], '#ffffff');
+
+        // Roof steel columns
+        for (let px = gsX1 + 20; px <= gsX2 - 20; px += 70) {
+          drawWorldLine([px, 5.2, gsZ - 0.5], [px, 24.2, gsZ + 2.5], '#cbd5e1', 0.7);
+        }
+
+        // Repeating crisp LED sponsor boards along the fascia
+        const adBoards = [
+          { x: -175, txt: 'ĐUA NGỰA • GRAND DERBY 2400M' },
+          { x: -35,  txt: 'MAKE BY BONANO • STADIUM 3D' },
+          { x: 115,  txt: 'INTERNATIONAL TURF STADIUM' },
+        ];
+        adBoards.forEach(ad => {
+          const sp = projectWorld(ad.x, 4.2, gsZ + 0.4);
+          if (sp && sp.scale > 1.1 && sp.sx > -120 && sp.sx < cw + 120) {
+            ctx.fillStyle = '#fde047';
+            ctx.font = `900 ${Math.max(8, Math.min(13, Math.round(sp.scale * 1.55)))}px Inter, sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(ad.txt, sp.sx, sp.sy);
+          }
+        });
+      }
+
+      // 8. 3D WHITE OUTER RAIL + DISTANCE POLES + TREES + FLOODLIGHTS + HORSES (DEPTH-SORTED)
+      const drawables = [];
+
+      // Outer & Inner Rail Posts + Rail Segments
+      const RAIL_SEGS = 120;
+      const rStep = state.trackLength / RAIL_SEGS;
+      for (let i = 0; i < RAIL_SEGS; i++) {
+        const m0 = i * rStep, m1 = (i + 1) * rStep;
+        // Outer rail (lane = 5.52)
+        const o0 = getTrackFrame(m0, TRACK.lanes - 0.45);
+        const o1 = getTrackFrame(m1, TRACK.lanes - 0.45);
+        const oc = toCamSpace((o0.x + o1.x) * 0.5, 1.5, (o0.z + o1.z) * 0.5);
+        if (oc.z > 2 && oc.z < 420) {
+          drawables.push({ z: oc.z, type: 'rail', a: o0, b: o1, isInner: false });
+        }
+        // Inner rail (lane = -0.55)
+        const i0 = getTrackFrame(m0, -0.55);
+        const i1 = getTrackFrame(m1, -0.55);
+        const ic = toCamSpace((i0.x + i1.x) * 0.5, 1.5, (i0.z + i1.z) * 0.5);
+        if (ic.z > 2 && ic.z < 420) {
+          drawables.push({ z: ic.z, type: 'rail', a: i0, b: i1, isInner: true });
+        }
+      }
+
+      // Distance Furlong Poles every 200m
+      for (let m = 200; m < state.trackLength; m += 200) {
+        const p = getTrackFrame(m, TRACK.lanes - 0.2);
+        const c = toCamSpace(p.x, 3, p.z);
+        if (c.z > 3 && c.z < 360) {
+          drawables.push({ z: c.z, type: 'pole', x: p.x, zPos: p.z, rem: state.trackLength - m });
+        }
+      }
+
+      // Finish Wire Post (Red/White Striped + Gold Finial)
+      const fpOut = getTrackFrame(0, TRACK.lanes - 0.3);
+      const fpOutC = toCamSpace(fpOut.x, 4, fpOut.z);
+      if (fpOutC.z > 2 && fpOutC.z < 420) {
+        drawables.push({ z: fpOutC.z, type: 'finishPost', x: fpOut.x, zPos: fpOut.z });
+      }
+      const fpIn = getTrackFrame(0, -0.65);
+      const fpInC = toCamSpace(fpIn.x, 4, fpIn.z);
+      if (fpInC.z > 2 && fpInC.z < 420) {
+        drawables.push({ z: fpInC.z, type: 'finishPost', x: fpIn.x, zPos: fpIn.z });
+      }
+
+      // 3D Starting Gate Frame (when near start)
+      const gateC = toCamSpace(fin1.x, 4, fin1.z);
+      if (gateC.z > 3 && gateC.z < 300 && (state.phase === 'BETTING' || state.raceTime < 6)) {
+        drawables.push({ z: gateC.z + 2, type: 'gate' });
+      }
+
+      // Trees
+      TREES.forEach(tr => {
+        const c = toCamSpace(tr.x, tr.h * 0.5, tr.z);
+        if (c.z > 8 && c.z < 520) {
+          drawables.push({ z: c.z, type: 'tree', tr });
+        }
+      });
+
+      // Stadium Floodlight Towers
+      LIGHT_TOWERS.forEach(lt => {
+        const c = toCamSpace(lt.x, 22, lt.z);
+        if (c.z > 10 && c.z < 640) {
+          drawables.push({ z: c.z, type: 'light', lt });
+        }
+      });
+
+      // 3D Dust / Turf Clod Particles
+      for (let i = state.particles.length - 1; i >= 0; i--) {
+        const pt = state.particles[i];
+        pt.x += pt.vx * dt;
+        pt.y += pt.vy * dt;
+        pt.vy -= 14 * dt;
+        pt.z += pt.vz * dt;
+        pt.life -= dt;
+        if (pt.life <= 0 || pt.y < 0) {
+          state.particles.splice(i, 1);
+          continue;
+        }
+        const c = toCamSpace(pt.x, pt.y, pt.z);
+        if (c.z > 2 && c.z < 260) {
+          drawables.push({ z: c.z, type: 'particle', pt });
+        }
+      }
+
+      // 6 Thoroughbred Horses
+      state.horses.forEach((h, idx) => {
+        const fr = getTrackFrame(h.x, idx);
+        const c = toCamSpace(fr.x, 1.5, fr.z);
+        if (c.z > 2 && c.z < 460) {
+          // Determine screen-horizontal direction of horse tangent
+          const dotRight = fr.tx * cam.rx + fr.tz * cam.rz;
+          drawables.push({ z: c.z, type: 'horse', h, fr, facing: dotRight >= -0.05 ? 1 : -1 });
+        }
+      });
+
+      // Sort all 3D entities strictly back-to-front (largest zCam first)
+      drawables.sort((a, b) => b.z - a.z);
+
+      drawables.forEach(item => {
+        if (item.type === 'rail') {
+          const { a, b } = item;
+          // White vertical post at a
+          drawWorldLine([a.x, 0, a.z], [a.x, 2.3, a.z], '#e2e8f0', 0.35);
+          // Top horizontal white rail & mid bar
+          drawWorldLine([a.x, 2.2, a.z], [b.x, 2.2, b.z], '#ffffff', 0.42);
+          drawWorldLine([a.x, 1.2, a.z], [b.x, 1.2, b.z], 'rgba(241,245,249,0.75)', 0.24);
+        } else if (item.type === 'pole') {
+          drawWorldLine([item.x, 0, item.zPos], [item.x, 6.2, item.zPos], '#ffffff', 0.45);
+          const top = projectWorld(item.x, 6.4, item.zPos);
+          if (top && top.scale > 1.2) {
+            const r = Math.max(4, Math.min(14, top.scale * 1.45));
+            ctx.fillStyle = item.rem <= 400 ? '#ef4444' : '#fbbf24';
+            ctx.beginPath();
+            ctx.arc(top.sx, top.sy, r, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+            if (r >= 7) {
+              ctx.fillStyle = '#0f172a';
+              ctx.font = `900 ${Math.round(r * 0.85)}px JetBrains Mono, monospace`;
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'middle';
+              ctx.fillText(String(item.rem), top.sx, top.sy);
+            }
+          }
+        } else if (item.type === 'finishPost') {
+          drawWorldLine([item.x, 0, item.zPos], [item.x, 8.5, item.zPos], '#dc2626', 0.7);
+          drawWorldLine([item.x, 2.5, item.zPos], [item.x, 5.5, item.zPos], '#ffffff', 0.72);
+          const top = projectWorld(item.x, 9.0, item.zPos);
+          if (top) {
+            const r = Math.max(3, Math.min(11, top.scale * 1.1));
+            ctx.fillStyle = '#fbbf24';
+            ctx.beginPath();
+            ctx.arc(top.sx, top.sy, r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        } else if (item.type === 'gate') {
+          // 3D Starting Gate overhead truss & stall doors
+          const gIn = getTrackFrame(6, -0.5);
+          const gOut = getTrackFrame(6, TRACK.lanes - 0.5);
+          drawWorldLine([gIn.x, 0, gIn.z], [gIn.x, 7.5, gIn.z], '#cbd5e1', 0.65);
+          drawWorldLine([gOut.x, 0, gOut.z], [gOut.x, 7.5, gOut.z], '#cbd5e1', 0.65);
+          drawWorldLine([gIn.x, 7.2, gIn.z], [gOut.x, 7.2, gOut.z], '#f8fafc', 1.1);
+          drawWorldLine([gIn.x, 6.2, gIn.z], [gOut.x, 6.2, gOut.z], '#059669', 0.8);
+          for (let ln = 0; ln <= TRACK.lanes; ln++) {
+            const p = getTrackFrame(6, ln - 0.5);
+            drawWorldLine([p.x, 0, p.z], [p.x, 6.2, p.z], 'rgba(226,232,240,0.65)', 0.32);
+          }
+          if (state.gateOpen < 0.95) {
+            const alpha = 1 - state.gateOpen;
+            drawWorldLine([gIn.x, 2.5, gIn.z], [gOut.x, 2.5, gOut.z], `rgba(251,191,36,${alpha})`, 0.5);
+          }
+        } else if (item.type === 'tree') {
+          const { tr } = item;
+          const base = projectWorld(tr.x, 0, tr.z);
+          const top = projectWorld(tr.x, tr.h, tr.z);
+          if (!base || !top) return;
+          const rad = Math.max(3, Math.min(48, tr.r * base.scale));
+          // Ground shadow
+          ctx.fillStyle = 'rgba(5, 25, 14, 0.28)';
+          ctx.beginPath();
+          ctx.ellipse(base.sx + rad * 0.25, base.sy, rad * 0.95, rad * 0.28, 0, 0, Math.PI * 2);
+          ctx.fill();
+          // Trunk
+          ctx.strokeStyle = '#4a3220';
+          ctx.lineWidth = Math.max(1.5, rad * 0.22);
+          ctx.beginPath();
+          ctx.moveTo(base.sx, base.sy);
+          ctx.lineTo(top.sx, top.sy + rad * 0.45);
+          ctx.stroke();
+          // Layered sunlit foliage lobes
+          const greens = [
+            ['#14532d', '#166534', '#22c55e'],
+            ['#1b4332', '#2d6a4f', '#40916c'],
+            ['#0f5132', '#198754', '#34d399'],
+          ][tr.hue];
+          ctx.fillStyle = greens[0];
+          ctx.beginPath();
+          ctx.arc(top.sx, top.sy + rad * 0.15, rad * 0.95, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = greens[1];
+          ctx.beginPath();
+          ctx.arc(top.sx - rad * 0.35, top.sy + rad * 0.2, rad * 0.72, 0, Math.PI * 2);
+          ctx.arc(top.sx + rad * 0.38, top.sy + rad * 0.25, rad * 0.68, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = greens[2];
+          ctx.beginPath();
+          ctx.arc(top.sx - rad * 0.18, top.sy - rad * 0.15, rad * 0.56, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (item.type === 'light') {
+          const { lt } = item;
+          drawWorldLine([lt.x, 0, lt.z], [lt.x, 42, lt.z], '#94a3b8', 0.9);
+          const head = projectWorld(lt.x, 42, lt.z);
+          if (head) {
+            const w = Math.max(4, Math.min(28, head.scale * 4.5));
+            const h = w * 0.45;
+            ctx.fillStyle = '#334155';
+            ctx.fillRect(head.sx - w * 0.5, head.sy - h * 0.5, w, h);
+            ctx.fillStyle = '#fef9c3';
+            ctx.fillRect(head.sx - w * 0.42, head.sy - h * 0.32, w * 0.84, h * 0.64);
+          }
+        } else if (item.type === 'particle') {
+          const { pt } = item;
+          const pr = projectWorld(pt.x, pt.y, pt.z);
+          if (!pr) return;
+          const r = Math.max(1, Math.min(7, pt.size * pr.scale));
+          const a = Math.max(0, pt.life / pt.maxLife);
+          ctx.fillStyle = pt.isTurf
+            ? (pt.shade > 0.5 ? `rgba(34, 139, 64, ${a * 0.85})` : `rgba(92, 64, 38, ${a * 0.85})`)
+            : `rgba(214, 180, 140, ${a * 0.65})`;
+          ctx.beginPath();
+          ctx.arc(pr.sx, pr.sy, r, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (item.type === 'horse') {
+          const { h, fr, facing } = item;
+          const pr = projectWorld(fr.x, 0, fr.z);
+          if (!pr) return;
+          // Calibrate horse screen scale to world scale (~4.2 world units tall)
+          const hScale = Math.max(0.22, Math.min(2.4, pr.scale * 0.168));
+          drawArticulatedHorse(ctx, pr.sx, pr.sy, h, hScale, state.phase === 'RACING' && h.speed > 5, facing);
+        }
+      });
+
+      // Photo-finish camera flash strobe when winner crosses!
+      if (state.finishFlash > 0) {
+        ctx.fillStyle = `rgba(255, 255, 255, ${state.finishFlash * 0.45})`;
+        ctx.fillRect(0, 0, cw, ch);
+      }
+
+      // =========================================================
+      // SCREEN-SPACE BROADCAST HUD (OVAL MINIMAP & DISTANCE)
+      // =========================================================
+      const mapW = 148, mapH = 68;
+      const mapX = cw - mapW - 10, mapY = 8;
+      ctx.fillStyle = 'rgba(2, 6, 23, 0.78)';
+      ctx.beginPath();
+      ctx.roundRect(mapX, mapY, mapW, mapH, 10);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(52, 211, 153, 0.45)';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      const scaleX = (mapW - 22) / (TRACK.straight + TRACK.outerR * 2);
+      const scaleY = (mapH - 18) / (TRACK.outerR * 2);
+      const mScale = Math.min(scaleX, scaleY);
+      const mCx = mapX + mapW * 0.5;
+      const mCy = mapY + mapH * 0.5;
+
+      ctx.save();
+      ctx.translate(mCx, mCy);
+      ctx.scale(mScale, mScale);
+      const halfS = TRACK.straight * 0.5;
+      ctx.beginPath();
+      ctx.moveTo(-halfS, -TRACK.midR);
+      ctx.lineTo(halfS, -TRACK.midR);
+      ctx.arc(halfS, 0, TRACK.midR, -Math.PI * 0.5, Math.PI * 0.5, false);
+      ctx.lineTo(-halfS, TRACK.midR);
+      ctx.arc(-halfS, 0, TRACK.midR, Math.PI * 0.5, Math.PI * 1.5, false);
+      ctx.closePath();
+      ctx.strokeStyle = state.surface === 'turf' ? 'rgba(52, 211, 153, 0.6)' : 'rgba(217, 165, 102, 0.65)';
+      ctx.lineWidth = TRACK.trackW * 1.35;
+      ctx.stroke();
+
+      // Finish tick on minimap
+      const fm = getTrackFrame(0, 2.5);
+      ctx.strokeStyle = '#fbbf24';
+      ctx.lineWidth = 18;
+      ctx.beginPath();
+      ctx.moveTo(fm.x, -(TRACK.innerR - 18));
+      ctx.lineTo(fm.x, -(TRACK.outerR + 18));
+      ctx.stroke();
+
+      // 6 Horse dots on minimap
+      state.horses.forEach((h, idx) => {
+        const pt = getTrackFrame(h.x, idx);
+        ctx.fillStyle = h.color;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.z, 26, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 6;
+        ctx.stroke();
+      });
+      ctx.restore();
+
+      // Top-Left Broadcast Distance & Section Pill
+      const remDist = Math.max(0, Math.round(state.trackLength - leadX));
+      const prog = leadX / state.trackLength;
+      const secs = T().sections;
+      const sectionName = prog < 0.22 ? secs[0] : prog < 0.45 ? secs[1] : prog < 0.72 ? secs[2] : prog < 0.90 ? secs[3] : secs[4];
+      ctx.fillStyle = 'rgba(2, 6, 23, 0.78)';
+      ctx.beginPath();
+      ctx.roundRect(10, 8, 186, 38, 10);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(251, 191, 36, 0.45)';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      ctx.fillStyle = '#fbbf24';
+      ctx.font = 'bold 11px JetBrains Mono, monospace';
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'alphabetic';
+      ctx.fillText(T().remDist(remDist), 18, 23);
+      ctx.fillStyle = '#34d399';
+      ctx.font = 'bold 10px Inter, sans-serif';
+      ctx.fillText(sectionName, 18, 38);
+
+      // Confetti celebration
+      for (let i = state.confetti.length - 1; i >= 0; i--) {
+        const c = state.confetti[i];
+        c.x += c.vx;
+        c.y += c.vy;
+        c.rot += c.vrot;
+        if (c.y > ch + 20) {
+          state.confetti.splice(i, 1);
+          continue;
+        }
+        ctx.save();
+        ctx.translate(c.x, c.y);
+        ctx.rotate(c.rot);
+        ctx.fillStyle = c.color;
+        ctx.fillRect(-c.size / 2, -c.size / 2, c.size, c.size * 0.6);
+        ctx.restore();
+      }
+    }
+
+    let lastTs = 0;
+    function loop(ts) {
+      if (!lastTs) lastTs = ts;
+      const dt = Math.min(0.05, (ts - lastTs) / 1000);
+      lastTs = ts;
+      updateRace(dt);
+      renderCanvas(dt);
+      requestAnimationFrame(loop);
+    }
+
+    // =========================================================
+    // 8. EVENT BINDINGS
+    // =========================================================
+    function bindEvents() {
+      // Bet grid delegation (left click = +, right click = -)
+      const grid = document.getElementById('betGrid');
+      grid.addEventListener('click', e => {
+        const btn = e.target.closest('button[data-pair]');
+        if (btn) adjustBet(btn.dataset.pair, state.betStep);
+      });
+      grid.addEventListener('contextmenu', e => {
+        const btn = e.target.closest('button[data-pair]');
+        if (btn) {
+          e.preventDefault();
+          adjustBet(btn.dataset.pair, -state.betStep);
+        }
+      });
+
+      // Player switcher delegation
+      document.getElementById('playerBar').addEventListener('click', e => {
+        const btn = e.target.closest('button[data-pidx]');
+        if (btn && state.phase === 'BETTING') {
+          state.activePlayer = Number(btn.dataset.pidx);
+          sfx.bet();
+          renderUI();
+        }
+      });
+
+      // Bet step buttons
+      document.querySelectorAll('.step-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.betStep = Number(btn.dataset.step);
+          document.querySelectorAll('.step-btn').forEach(b => {
+            const active = Number(b.dataset.step) === state.betStep;
+            b.className = `step-btn px-2 py-1 rounded text-xs font-bold ${active ? 'bg-amber-400 text-slate-950' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'}`;
+          });
+        });
+      });
+
+      document.getElementById('btnCoinIn').addEventListener('click', coinIn);
+      document.getElementById('btnNewOdds').addEventListener('click', newOdds);
+      document.getElementById('btnRebet').addEventListener('click', rebetLast);
+      document.getElementById('btnClearBet').addEventListener('click', clearBets);
+      document.getElementById('btnStart').addEventListener('click', startRace);
+
+      document.getElementById('btnSpeed').addEventListener('click', () => {
+        state.speedMult = state.speedMult === 1 ? 2 : state.speedMult === 2 ? 3 : 1;
+        renderUI();
+      });
+
+      document.getElementById('btnSound').addEventListener('click', () => {
+        state.soundOn = !state.soundOn;
+        renderUI();
+      });
+
+      document.getElementById('btnCamMode').addEventListener('click', () => {
+        state.camMode = (state.camMode + 1) % 3;
+        sfx.bet();
+        renderUI();
+      });
+
+      document.getElementById('btnSurface').addEventListener('click', () => {
+        state.surface = state.surface === 'turf' ? 'dirt' : 'turf';
+        sfx.bet();
+        renderUI();
+      });
+
+      document.getElementById('btnPlayers').addEventListener('click', () => {
+        if (state.phase === 'RACING') return;
+        const next = (state.config.numPlayers % 4) + 1;
+        syncPlayerCount(next);
+        saveState();
+        showToast(T().toastPlayers(next));
+        renderUI();
+      });
+
+      // History / Stats tabs
+      const tHist = document.getElementById('tabHistory');
+      const tStats = document.getElementById('tabStats');
+      tHist.addEventListener('click', () => {
+        document.getElementById('panelHistory').classList.remove('hidden');
+        document.getElementById('panelStats').classList.add('hidden');
+        tHist.className = 'px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-400/20 text-amber-300 border border-amber-400/30';
+        tStats.className = 'px-2.5 py-1 rounded-lg text-xs font-bold text-slate-400 hover:text-white';
+      });
+      tStats.addEventListener('click', () => {
+        document.getElementById('panelStats').classList.remove('hidden');
+        document.getElementById('panelHistory').classList.add('hidden');
+        tStats.className = 'px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-400/20 text-amber-300 border border-amber-400/30';
+        tHist.className = 'px-2.5 py-1 rounded-lg text-xs font-bold text-slate-400 hover:text-white';
+      });
+
+      // Language Toggle Button (VI <-> EN)
+      document.getElementById('btnLang').addEventListener('click', () => {
+        state.lang = state.lang === 'vi' ? 'en' : 'vi';
+        saveState();
+        showToast(T().toastLang);
+        renderUI();
+      });
+
+      // Unified Settings (DIPSW) + Detailed How-To-Play Modal
+      const mDip = document.getElementById('modalDipsw');
+      const tabDip = document.getElementById('tabSetDipsw');
+      const tabGuide = document.getElementById('tabSetGuide');
+      const paneDip = document.getElementById('paneSetDipsw');
+      const paneGuide = document.getElementById('paneSetGuide');
+
+      function setModalTab(tab) {
+        const isGuide = tab === 'guide';
+        paneDip.classList.toggle('hidden', isGuide);
+        paneGuide.classList.toggle('hidden', !isGuide);
+        tabDip.className = isGuide
+          ? 'px-3 py-1.5 rounded-lg text-xs font-black text-slate-400 hover:text-white border border-transparent'
+          : 'px-3 py-1.5 rounded-lg text-xs font-black bg-emerald-500/20 text-emerald-300 border border-emerald-400/40';
+        tabGuide.className = isGuide
+          ? 'px-3 py-1.5 rounded-lg text-xs font-black bg-amber-500/20 text-amber-300 border border-amber-400/40'
+          : 'px-3 py-1.5 rounded-lg text-xs font-black text-slate-400 hover:text-white border border-transparent';
+      }
+
+      function openSettingsModal(tab = 'dipsw') {
+        document.getElementById('cfgLang').value = state.lang;
+        document.getElementById('cfgBetLimit').value = String(state.config.betLimit);
+        document.getElementById('cfgCoinStep').value = String(state.config.coinStep);
+        document.getElementById('cfgDifficulty').value = state.config.difficulty;
+        document.getElementById('cfgNumPlayers').value = String(state.config.numPlayers);
+        setModalTab(tab);
+        mDip.classList.remove('hidden');
+      }
+
+      tabDip.addEventListener('click', () => setModalTab('dipsw'));
+      tabGuide.addEventListener('click', () => setModalTab('guide'));
+      document.getElementById('btnOpenGuideFromSet').addEventListener('click', () => setModalTab('guide'));
+      document.getElementById('btnDipsw').addEventListener('click', () => openSettingsModal('dipsw'));
+      document.getElementById('btnHelp').addEventListener('click', () => openSettingsModal('guide'));
+      document.getElementById('closeDipsw').addEventListener('click', () => mDip.classList.add('hidden'));
+
+      document.getElementById('cfgLang').addEventListener('change', e => {
+        state.lang = e.target.value;
+        saveState();
+        renderUI();
+      });
+
+      document.getElementById('btnSaveDipsw').addEventListener('click', () => {
+        state.lang = document.getElementById('cfgLang').value;
+        state.config.betLimit = Number(document.getElementById('cfgBetLimit').value);
+        state.config.coinStep = Number(document.getElementById('cfgCoinStep').value);
+        state.config.difficulty = document.getElementById('cfgDifficulty').value;
+        syncPlayerCount(Number(document.getElementById('cfgNumPlayers').value));
+        saveState();
+        mDip.classList.add('hidden');
+        showToast(T().toastSaved);
+        renderUI();
+      });
+      document.getElementById('btnResetSave').addEventListener('click', () => {
+        try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
+        state.raceNum = 1;
+        state.history = [];
+        state.players.forEach(p => { p.credits = 100; p.bets = {}; p.lastBets = {}; p.lastWin = 0; p.totalWon = 0; p.winsCount = 0; p.bestWin = 0; });
+        mDip.classList.add('hidden');
+        showToast(T().toastReset);
+        renderUI();
+      });
+
+      // Keyboard Shortcuts (Authentic K-Race 2001)
+      window.addEventListener('keydown', e => {
+        if (e.key === 'F1') {
+          e.preventDefault();
+          if (mDip.classList.contains('hidden')) openSettingsModal('guide');
+          else mDip.classList.add('hidden');
+          return;
+        }
+        if (e.key === 'Escape') {
+          mDip.classList.add('hidden');
+          return;
+        }
+        if (!mDip.classList.contains('hidden')) return;
+
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          startRace();
+          return;
+        }
+        if (e.key === ' ') {
+          e.preventDefault();
+          newOdds();
+          return;
+        }
+        const k = e.key.toUpperCase();
+        if (k === 'N') {
+          coinIn();
+          return;
+        }
+        const match = PAIRS.find(p => p.key === k);
+        if (match) {
+          adjustBet(match.id, state.betStep);
+        }
+      });
+
+      window.addEventListener('resize', resizeCanvas);
+    }
+
+    // Boot
+    window.addEventListener('load', () => {
+      loadState();
+      generateRaceSetup();
+      resizeCanvas();
+      bindEvents();
+      renderUI();
+      requestAnimationFrame(loop);
+    });
+  })();
+  </script>
+</body>
+</html>

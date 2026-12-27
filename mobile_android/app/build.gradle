@@ -1,0 +1,56 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.bonano.krace2001'
+    compileSdk 34
+
+    defaultConfig {
+        minSdk 24
+        targetSdk 34
+        versionCode 12
+        versionName "1.2.0"
+
+        ndk {
+            abiFilters "arm64-v8a", "armeabi-v7a"
+        }
+        externalNativeBuild {
+            cmake {
+                cFlags "-std=c11 -O2 -Wall -Wextra"
+            }
+        }
+    }
+
+    flavorDimensions "lang"
+    productFlavors {
+        vi {
+            dimension "lang"
+            applicationId "com.bonano.krace2001.vi"
+            resValue "string", "app_name", "Đua Ngựa Xèng"
+        }
+        en {
+            dimension "lang"
+            applicationId "com.bonano.krace2001.en"
+            resValue "string", "app_name", "K-Race 2001"
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.debug
+        }
+    }
+
+    externalNativeBuild {
+        cmake {
+            path "src/main/cpp/CMakeLists.txt"
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
