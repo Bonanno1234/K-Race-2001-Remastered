@@ -1,0 +1,61 @@
+name: Build Android APK & iPhone IPA
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
+    paths:
+      - 'mobile_android/**'
+      - 'mobile_ios/**'
+      - 'switch_nx/src/**'
+      - '.github/workflows/build-mobile.yml'
+
+jobs:
+  build-android:
+    name: Build Android APKs (VI & EN)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Build Vietnamese & English Release APKs
+        working-directory: mobile_android
+        run: gradle assembleViRelease assembleEnRelease
+
+      - name: Collect APKs
+        run: |
+          mkdir -p dist_android
+          cp mobile_android/app/build/outputs/apk/vi/release/*-release.apk dist_android/K-Race_2001_VietHoa_Android.apk
+          cp mobile_android/app/build/outputs/apk/en/release/*-release.apk dist_android/K-Race_2001_English_Android.apk
+          ls -lh dist_android/
+
+      - name: Upload Android APKs
+        uses: actions/upload-artifact@v4
+        with:
+          name: K-Race-2001-Android-APKs
+          path: dist_android/*.apk
+
+  build-ios:
+    name: Build iPhone IPAs (VI & EN)
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build Vietnamese & English IPAs
+        run: bash mobile_ios/build_ios.sh
+
+      - name: Upload iPhone IPAs
+        uses: actions/upload-artifact@v4
+        with:
+          name: K-Race-2001-iPhone-IPAs
+          path: mobile_ios/out/*.ipa
