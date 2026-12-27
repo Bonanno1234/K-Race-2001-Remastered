@@ -64,6 +64,13 @@ static bool is_grid_visible(const KRaceHW *hw) {
 
     AudioQueueRef _audioQueue;
     AudioQueueBufferRef _audioBufs[AUDIO_BUFS];
+    AudioQueueRef _audioQueue;
+    AudioQueueBufferRef _audioBufs[AUDIO_BUFS];
+@public
+    int16_t _ring[RING_CAP];
+    volatile int _ringR;
+    volatile int _ringW;
+}
     int16_t _ring[RING_CAP];
     volatile int _ringR;
     volatile int _ringW;
